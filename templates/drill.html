@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Virtual Drills — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.drill-card {
+    background:#fff; border:1px solid var(--border); border-radius:var(--r-lg);
+    overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column;
+    transition:all 0.22s cubic-bezier(0.4,0,0.2,1); box-shadow:var(--shadow-xs);
+}
+.drill-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-4px); }
+.drill-card-top { padding:24px 20px 18px; color:#fff; position:relative; overflow:hidden; }
+.drill-card-top::after { content:attr(data-icon); position:absolute; right:-10px; bottom:-20px; font-size:80px; opacity:0.12; line-height:1; }
+.drill-card-top .d-icon { font-size:2rem; margin-bottom:10px; }
+.drill-card-top h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-bottom:3px; }
+.drill-card-top .d-meta { font-size:11px; opacity:0.75; }
+.drill-card-body { padding:16px 20px; flex:1; }
+.drill-card-body p { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:12px; }
+.drill-card-foot { padding:12px 20px; background:var(--surface); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+
+.info-banner {
+    background:var(--navy); border-radius:var(--r-xl); padding:24px 32px;
+    margin-bottom:24px; color:#fff; display:flex; align-items:flex-start; gap:18px;
+    position:relative; overflow:hidden;
+}
+.info-banner::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(255,107,0,0.12) 0%, transparent 60%); }
+.info-banner .big-ic { font-size:2.5rem; flex-shrink:0; position:relative; }
+.info-banner h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-bottom:6px; position:relative; }
+.info-banner p { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.7; position:relative; }
+.info-tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; position:relative; }
+.info-tag { background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.15); border-radius:var(--r-full); padding:4px 12px; font-size:11px; font-weight:600; color:rgba(255,255,255,0.80); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="sec-title" style="margin-bottom:20px">
+    <div class="sec-title-line"></div><h2>Virtual Disaster Drills</h2>
+</div>
+
+<div class="info-banner">
+    <div class="big-ic">⚡</div>
+    <div>
+        <h3>How Virtual Drills Work</h3>
+        <p>Each drill places you inside a realistic disaster scenario. You face a series of critical decisions — just like in a real emergency. Your choices determine the outcome. Learn from mistakes without real-world consequences, and earn points for making the right calls as per NDMA guidelines.</p>
+        <div class="info-tags">
+            <span class="info-tag">🎯 4 Decision Points</span>
+            <span class="info-tag">⭐ Up to 120 Points</span>
+            <span class="info-tag">📚 Instant Feedback</span>
+            <span class="info-tag">🔄 Unlimited Retries</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid g3">
+    {% for sid, sc in scenarios.items() %}
+    <a href="/drills/{{ sid }}" class="drill-card">
+        <div class="drill-card-top" data-icon="{{ sc.icon }}" style="background:linear-gradient(135deg,{% if sc.disaster=='earthquake' %}#E65100,#FF8F00{% elif sc.disaster=='flood' %}#0D47A1,#1976D2{% else %}#B71C1C,#E53935{% endif %})">
+            <div class="d-icon">{{ sc.icon }}</div>
+            <h3>{{ sc.title }}</h3>
+            <div class="d-meta">{{ sc.steps|length }} Scenarios · {{ sc.disaster.title() }}</div>
+        </div>
+        <div class="drill-card-body">
+            <p>{{ sc.description }}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="tag tag-navy">{{ sc.steps|length }} Steps</span>
+                <span class="tag tag-amber">Up to {{ sc.steps|length*30 }} pts</span>
+                <span class="tag tag-green">NDMA Aligned</span>
+            </div>
+        </div>
+        <div class="drill-card-foot">
+            <span style="font-size:12px;color:var(--text-muted)">Interactive Scenario</span>
+            <span class="btn btn-saffron btn-sm">Start →</span>
+        </div>
+    </a>
+    {% endfor %}
+    <div class="drill-card" style="opacity:0.5;cursor:not-allowed">
+        <div class="drill-card-top" data-icon="🌀" style="background:linear-gradient(135deg,#4A148C,#7B1FA2)">
+            <div class="d-icon">🌀</div>
+            <h3>Cyclone Shelter</h3>
+            <div class="d-meta">Coming Soon · Cyclone</div>
+        </div>
+        <div class="drill-card-body">
+            <p>Navigate a cyclone warning in a coastal school. Secure the building and evacuate students safely.</p>
+            <span class="tag tag-navy">Coming Soon</span>
+        </div>
+        <div class="drill-card-foot">
+            <span style="font-size:12px;color:var(--text-muted)">Under Development</span>
+            <span style="font-size:12px;color:var(--text-muted)">🔒 Locked</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

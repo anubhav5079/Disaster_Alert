@@ -1,0 +1,13 @@
+# Environments
+venv/
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# IDE Settings
+.vscode/
+
+# Local Database
+safeschool.db

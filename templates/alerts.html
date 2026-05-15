@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Region Alerts — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.state-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.stab {
+    padding:7px 16px;
+    border:1.5px solid var(--border-strong);
+    border-radius:var(--r-full);
+    background:#fff;
+    cursor:pointer;
+    font-size:12px; font-weight:600;
+    transition:all 0.15s;
+    color:var(--text-secondary);
+}
+.stab:hover { border-color:var(--saffron); color:var(--saffron); }
+.stab.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
+.state-panel { display:none; animation:fadeUp 0.3s ease; }
+.state-panel.show { display:block; }
+
+.state-hero {
+    background:var(--navy);
+    border-radius:var(--r-xl);
+    padding:28px 32px;
+    color:#fff;
+    margin-bottom:16px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px;
+    position:relative; overflow:hidden;
+}
+.state-hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(255,107,0,0.12) 0%, transparent 60%);
+}
+.state-hero h3 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; position:relative; }
+.state-hero .sub { font-size:12px; color:rgba(255,255,255,0.55); margin-top:3px; position:relative; }
+
+.risk-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.risk-chip {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 14px;
+    border-radius:var(--r-full);
+    font-size:12px; font-weight:600;
+    color:#fff;
+}
+
+.tip-box {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:4px solid var(--saffron);
+    border-radius:var(--r-md);
+    padding:14px 16px;
+    font-size:13px; line-height:1.7;
+    color:var(--text-primary);
+}
+
+.overview-banner {
+    background:var(--navy);
+    border-radius:var(--r-xl);
+    padding:24px 32px;
+    margin-bottom:24px;
+    color:#fff;
+    position:relative; overflow:hidden;
+}
+.overview-banner::before {
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse 60% 80% at 90% 50%, rgba(30,111,217,0.15) 0%, transparent 60%);
+}
+.overview-banner h3 { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-bottom:8px; position:relative; }
+.overview-banner p { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.7; margin-bottom:14px; position:relative; }
+.legend { display:flex; flex-wrap:wrap; gap:14px; position:relative; }
+.legend-item { display:flex; align-items:center; gap:7px; font-size:12px; color:rgba(255,255,255,0.70); }
+.legend-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+
+.mini-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+.mini-card {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--r-md);
+    padding:14px 16px;
+    border-left:4px solid;
+    cursor:pointer;
+    transition:all 0.15s;
+}
+.mini-card:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
+.mini-card h4 { font-weight:700; font-size:14px; color:var(--text-primary); margin-bottom:3px; }
+.mini-card p { font-size:11px; color:var(--text-muted); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="sec-title" style="margin-bottom:20px">
+    <div class="sec-title-line"></div><h2>Region-Specific Disaster Alerts</h2>
+</div>
+
+<div class="overview-banner">
+    <h3>🇮🇳 India's Disaster Risk Profile</h3>
+    <p>India is one of the world's most disaster-prone countries. Over 58% of land is prone to earthquakes, 12% to floods, and the entire coastline faces cyclone risk. Understanding your region's specific risks is the first step to preparedness.</p>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#D93025"></div> Seismic Zone V — Very High</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E65100"></div> Seismic Zone IV — High</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1565C0"></div> Flood-Prone</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6A1B9A"></div> Cyclone-Prone</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#37474F"></div> Landslide-Prone</div>
+    </div>
+</div>
+
+<div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px">Select Your State</div>
+<div class="state-tabs" id="state-tabs">
+    {% for state in region_data.keys() %}
+    <button class="stab" onclick="showState('{{ state }}')" id="tab-{{ state.replace(' ','_') }}">{{ state }}</button>
+    {% endfor %}
+</div>
+
+{% for state, data in region_data.items() %}
+<div class="state-panel" id="panel-{{ state.replace(' ','_') }}">
+    <div class="state-hero">
+        <div>
+            <h3>{{ state }}</h3>
+            <div class="sub">Disaster Risk Profile · {{ data.alert_level }} Risk</div>
+        </div>
+        <span class="tag {% if data.alert_level=='Very High' %}tag-red{% elif data.alert_level=='High' %}tag-amber{% else %}tag-green{% endif %}" style="position:relative;font-size:13px;padding:6px 16px">
+            ⚠️ {{ data.alert_level }} Risk
+        </span>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-head">Primary Disaster Risks</div>
+        <div class="card-body">
+            <div class="risk-chips">
+                {% for risk in data.risks %}
+                <span class="risk-chip" style="background:{{ data.color }}">
+                    {% if 'Earthquake' in risk %}🌍{% elif 'Flood' in risk %}🌊{% elif 'Cyclone' in risk %}🌀{% elif 'Landslide' in risk %}⛰️{% elif 'Drought' in risk %}☀️{% elif 'Avalanche' in risk %}❄️{% else %}⚠️{% endif %}
+                    {{ risk }}
+                </span>
+                {% endfor %}
+            </div>
+            <div class="tip-box">
+                💡 <strong>Safety Advisory for {{ state }}:</strong><br>{{ data.tip }}
+            </div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+                <a href="/chatbot" class="btn btn-primary btn-sm">✦ Ask AI about {{ state }}</a>
+                <a href="/quiz" class="btn btn-outline btn-sm">📝 Take a Quiz</a>
+                <a href="/drills" class="btn btn-outline btn-sm">⚡ Practice Drill</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="sec-title" style="margin-top:8px;margin-bottom:14px"><div class="sec-title-line"></div><h2>All States Overview</h2></div>
+<div class="mini-grid">
+    {% for state, data in region_data.items() %}
+    <div class="mini-card" style="border-left-color:{{ data.color }}" onclick="showState('{{ state }}');window.scrollTo({top:0,behavior:'smooth'})">
+        <h4>{{ state }}</h4>
+        <p>{{ data.risks|join(' · ') }}</p>
+        <span class="tag {% if data.alert_level=='Very High' %}tag-red{% elif data.alert_level=='High' %}tag-amber{% else %}tag-green{% endif %}" style="margin-top:6px;display:inline-flex">{{ data.alert_level }} Risk</span>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function showState(s){
+    document.querySelectorAll('.state-panel').forEach(p=>p.classList.remove('show'));
+    document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+    const k=s.replace(/ /g,'_');
+    const p=document.getElementById('panel-'+k);
+    const t=document.getElementById('tab-'+k);
+    if(p)p.classList.add('show');
+    if(t)t.classList.add('active');
+}
+window.addEventListener('load',()=>showState("{{ region_data.keys()|list|first }}"));
+</script>
+{% endblock %}

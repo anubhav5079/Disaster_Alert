@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Quiz — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.quiz-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column;
+    transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: var(--shadow-xs);
+}
+.quiz-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.quiz-card-top {
+    padding: 24px 20px 18px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+.quiz-card-top::after {
+    content: attr(data-icon);
+    position: absolute;
+    right: -10px; bottom: -20px;
+    font-size: 80px;
+    opacity: 0.12;
+    line-height: 1;
+}
+.quiz-card-top .q-icon { font-size: 2rem; margin-bottom: 10px; }
+.quiz-card-top h3 { font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-bottom:3px; }
+.quiz-card-top .q-meta { font-size:11px; opacity:0.75; }
+.quiz-card-body { padding:16px 20px; flex:1; }
+.quiz-card-body p { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:12px; }
+.quiz-card-foot {
+    padding:12px 20px;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:12px;
+}
+.quiz-card-foot .pts { font-weight:700; color:var(--saffron); }
+.quiz-card-foot .go { font-weight:600; color:var(--navy); }
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:16px">
+    <div>
+        <div class="sec-title" style="margin-bottom:6px">
+            <div class="sec-title-line"></div><h2>Disaster Preparedness Quiz</h2>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted)">NDMA-aligned questions · 20 pts per correct answer · Earn badges</p>
+    </div>
+    <div class="card" style="padding:14px 18px;max-width:280px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px">How it works</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.9">
+            1 · Choose a category below<br>
+            2 · Answer 5 questions<br>
+            3 · Get NDMA-aligned explanations<br>
+            4 · Earn up to 100 pts per quiz
+        </div>
+    </div>
+</div>
+
+<div class="grid g3">
+    <a href="/quiz/earthquake" class="quiz-card">
+        <div class="quiz-card-top" data-icon="🌍" style="background:linear-gradient(135deg,#E65100,#FF8F00)">
+            <div class="q-icon">🌍</div>
+            <h3>Earthquake Safety</h3>
+            <div class="q-meta">5 Questions · Seismic Zones I–V</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>Drop, Cover, Hold On. Earthquake safety for India's high-risk seismic zones — Uttarakhand, Gujarat, Northeast.</p>
+            <span class="tag tag-amber">Zone V Risk States</span>
+        </div>
+        <div class="quiz-card-foot"><span class="pts">Up to 100 pts</span><span class="go">Start →</span></div>
+    </a>
+    <a href="/quiz/flood" class="quiz-card">
+        <div class="quiz-card-top" data-icon="🌊" style="background:linear-gradient(135deg,#0D47A1,#1976D2)">
+            <div class="q-icon">🌊</div>
+            <h3>Flood Safety</h3>
+            <div class="q-meta">5 Questions · Monsoon Preparedness</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>Evacuation, water safety, and flood preparedness for Bihar, Assam, Kerala and other flood-prone states.</p>
+            <span class="tag tag-blue">Annual Flood Risk</span>
+        </div>
+        <div class="quiz-card-foot"><span class="pts">Up to 100 pts</span><span class="go">Start →</span></div>
+    </a>
+    <a href="/quiz/fire" class="quiz-card">
+        <div class="quiz-card-top" data-icon="🔥" style="background:linear-gradient(135deg,#B71C1C,#E53935)">
+            <div class="q-icon">🔥</div>
+            <h3>Fire Safety</h3>
+            <div class="q-meta">5 Questions · School Fire Protocols</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>Stop, Drop, Roll. Fire escape routes, PASS technique, and school fire drill procedures per NBC guidelines.</p>
+            <span class="tag tag-red">High Priority</span>
+        </div>
+        <div class="quiz-card-foot"><span class="pts">Up to 100 pts</span><span class="go">Start →</span></div>
+    </a>
+    <a href="/quiz/cyclone" class="quiz-card">
+        <div class="quiz-card-top" data-icon="🌀" style="background:linear-gradient(135deg,#4A148C,#7B1FA2)">
+            <div class="q-icon">🌀</div>
+            <h3>Cyclone Safety</h3>
+            <div class="q-meta">5 Questions · Bay of Bengal</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>IMD color-coded warnings and shelter safety for coastal states — Odisha, Andhra Pradesh, Tamil Nadu.</p>
+            <span class="tag tag-navy">Coastal States</span>
+        </div>
+        <div class="quiz-card-foot"><span class="pts">Up to 100 pts</span><span class="go">Start →</span></div>
+    </a>
+    <a href="/quiz/general" class="quiz-card">
+        <div class="quiz-card-top" data-icon="📋" style="background:linear-gradient(135deg,#1B5E20,#2E7D32)">
+            <div class="q-icon">📋</div>
+            <h3>General Preparedness</h3>
+            <div class="q-meta">5 Questions · NDMA Guidelines</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>Emergency kits, NDMA guidelines, Sendai Framework 2015–2030, and key emergency numbers.</p>
+            <span class="tag tag-green">NDMA Aligned</span>
+        </div>
+        <div class="quiz-card-foot"><span class="pts">Up to 100 pts</span><span class="go">Start →</span></div>
+    </a>
+    <div class="quiz-card" style="opacity:0.5;cursor:not-allowed">
+        <div class="quiz-card-top" data-icon="⛰️" style="background:linear-gradient(135deg,#37474F,#546E7A)">
+            <div class="q-icon">⛰️</div>
+            <h3>Landslide Safety</h3>
+            <div class="q-meta">Coming Soon</div>
+        </div>
+        <div class="quiz-card-body">
+            <p>Landslide safety for hilly regions — Uttarakhand, Himachal Pradesh, Northeast India.</p>
+            <span class="tag tag-navy">Coming Soon</span>
+        </div>
+        <div class="quiz-card-foot"><span style="color:var(--text-muted)">Not available yet</span><span style="color:var(--text-muted)">🔒</span></div>
+    </div>
+</div>
+{% endblock %}

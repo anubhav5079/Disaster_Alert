@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Login — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.auth-wrap {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 28px;
+    align-items: start;
+    max-width: 900px;
+    margin: 0 auto;
+}
+.auth-left {
+    background: var(--navy);
+    border-radius: var(--r-xl);
+    padding: 40px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.auth-left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 80% 20%, rgba(255,107,0,0.15) 0%, transparent 60%);
+}
+.auth-left-content { position: relative; }
+.auth-left h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700;
+    margin-bottom: 12px; line-height: 1.2;
+}
+.auth-left h2 em { font-style: normal; color: var(--saffron); }
+.auth-left p { font-size: 13px; color: rgba(255,255,255,0.60); line-height: 1.8; margin-bottom: 24px; }
+.auth-feature-list { list-style: none; }
+.auth-feature-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.auth-feature-list li:last-child { border-bottom: none; }
+.auth-feature-list li .ic {
+    width: 30px; height: 30px;
+    background: rgba(255,107,0,0.15);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+}
+.auth-nums {
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    margin-top: 20px;
+}
+.auth-nums .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--saffron); margin-bottom: 8px; }
+.auth-nums .nums { display: flex; gap: 12px; flex-wrap: wrap; }
+.auth-nums .num { font-size: 14px; font-weight: 700; color: #fff; }
+
+.auth-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+.auth-card-head {
+    padding: 24px 28px 0;
+}
+.auth-card-head h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.auth-card-head p { font-size: 13px; color: var(--text-muted); }
+.auth-card-body { padding: 24px 28px 28px; }
+.form-group { margin-bottom: 16px; }
+.form-label {
+    display: block;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+}
+.form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-md);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-input:focus {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px var(--saffron-glow);
+    background: #fff;
+}
+.demo-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px;
+    margin-top: 16px;
+}
+.demo-box .demo-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; }
+.demo-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+.demo-row:last-child { border-bottom: none; }
+.demo-row .role { font-weight: 600; color: var(--text-primary); }
+.demo-row .creds { color: var(--text-muted); font-family: monospace; font-size: 11px; }
+.demo-use {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 3px 10px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.demo-use:hover { background: var(--saffron); }
+@media (max-width: 768px) { .auth-wrap { grid-template-columns: 1fr; } .auth-left { display: none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <div style="font-size:2.5rem; margin-bottom:16px">🛡️</div>
+            <h2>Welcome to<br>SafeSchool <em>AI</em></h2>
+            <p>India's premier disaster preparedness platform. Learn, practice, and stay safe — aligned with NDMA guidelines.</p>
+            <ul class="auth-feature-list">
+                <li><span class="ic">🎯</span> Gamified disaster safety quizzes</li>
+                <li><span class="ic">⚡</span> Interactive virtual emergency drills</li>
+                <li><span class="ic">✦</span> AI-powered safety guidance</li>
+                <li><span class="ic">📊</span> Track your preparedness score</li>
+                <li><span class="ic">🏆</span> Earn badges and climb leaderboard</li>
+                <li><span class="ic">📍</span> Region-specific disaster alerts</li>
+            </ul>
+        </div>
+        <div class="auth-nums">
+            <div class="lbl">Emergency Numbers</div>
+            <div class="nums">
+                <span class="num">📞 112</span>
+                <span class="num">🏛 1078</span>
+                <span class="num">🔥 101</span>
+                <span class="num">🚑 102</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <h3>Sign In</h3>
+            <p>Enter your credentials to continue</p>
+        </div>
+        <div class="auth-card-body">
+            {% if error %}
+            <div class="alert alert-danger">⚠️ {{ error }}</div>
+            {% endif %}
+            <form method="post" action="/login">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="Enter your username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-saffron" style="width:100%; justify-content:center; padding:12px">
+                    Sign In →
+                </button>
+            </form>
+            <div style="text-align:center; margin-top:16px; font-size:13px; color:var(--text-muted)">
+                No account? <a href="/register" style="color:var(--saffron); font-weight:600">Register here</a>
+            </div>
+            <div class="demo-box">
+                <div class="demo-title">🧪 Demo Accounts</div>
+                <div class="demo-row">
+                    <span class="role">👨‍💼 Admin</span>
+                    <span class="creds">admin / admin123</span>
+                    <button class="demo-use" onclick="fill('admin','admin123')">Use</button>
+                </div>
+                <div class="demo-row">
+                    <span class="role">🎓 Student</span>
+                    <span class="creds">student1 / student123</span>
+                    <button class="demo-use" onclick="fill('student1','student123')">Use</button>
+                </div>
+                <div class="demo-row">
+                    <span class="role">👩‍🏫 Teacher</span>
+                    <span class="creds">teacher1 / teacher123</span>
+                    <button class="demo-use" onclick="fill('teacher1','teacher123')">Use</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function fill(u,p){
+    document.getElementById('username').value=u;
+    document.getElementById('password').value=p;
+}
+</script>
+{% endblock %}

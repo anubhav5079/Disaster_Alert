@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}{{ scenario.title }} — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.drill-layout { display:grid; grid-template-columns:1fr 220px; gap:20px; align-items:start; }
+.drill-top {
+    background:var(--navy); border-radius:var(--r-xl); padding:20px 24px;
+    margin-bottom:20px; color:#fff; display:flex; align-items:center; gap:16px;
+    border-left:5px solid {% if scenario.disaster=='earthquake' %}#FF8F00{% elif scenario.disaster=='flood' %}#1976D2{% else %}#E53935{% endif %};
+}
+.drill-top .d-icon { font-size:2.2rem; flex-shrink:0; }
+.drill-top h2 { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; }
+.drill-top .d-sub { font-size:11px; color:rgba(255,255,255,0.55); margin-top:2px; }
+
+.step-card { background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-sm); overflow:hidden; display:none; }
+.step-card.active { display:block; animation:fadeUp 0.35s ease; }
+.step-card-head { background:var(--navy); color:#fff; padding:10px 20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; display:flex; justify-content:space-between; }
+.step-card-body { padding:24px; }
+
+.sit-box { background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid var(--amber); border-radius:var(--r-md); padding:13px 16px; margin-bottom:18px; font-size:13px; line-height:1.7; }
+.sit-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--amber); margin-bottom:4px; }
+.q-text { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:16px; }
+
+.choice-btn {
+    width:100%; text-align:left; padding:11px 16px;
+    border:1.5px solid var(--border-strong); border-radius:var(--r-md);
+    background:#fff; cursor:pointer; font-size:13px; margin-bottom:9px;
+    transition:all 0.15s; display:flex; align-items:center; gap:11px;
+    font-family:'Inter',sans-serif; color:var(--text-primary);
+}
+.choice-btn:hover:not(:disabled) { border-color:var(--saffron); background:var(--saffron-glow); }
+.choice-btn.sg { border-color:var(--green); background:var(--green-soft); color:#0A5030; font-weight:600; }
+.choice-btn.sb { border-color:var(--red);   background:var(--red-soft);   color:#7A1A14; }
+.choice-btn.sn { border-color:var(--amber);  background:var(--amber-soft);  color:#7A5000; }
+.choice-btn:disabled { cursor:default; }
+.choice-letter { width:26px; height:26px; border-radius:var(--r-sm); background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; color:var(--text-secondary); }
+
+.fb-box { border-radius:var(--r-md); padding:11px 14px; margin-top:12px; font-size:13px; line-height:1.6; display:none; }
+.fb-box.show { display:block; animation:fadeUp 0.3s ease; }
+.fb-good    { background:var(--green-soft); border-left:3px solid var(--green); color:#0A5030; }
+.fb-bad     { background:var(--red-soft);   border-left:3px solid var(--red);   color:#7A1A14; }
+.fb-neutral { background:var(--amber-soft); border-left:3px solid var(--amber); color:#7A5000; }
+
+.step-card-foot { padding:14px 24px; background:var(--surface); border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+
+/* Sidebar progress */
+.sp-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:12px; }
+.sp-item:last-child { border-bottom:none; }
+.sp-dot { width:26px; height:26px; border-radius:50%; border:2px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; color:var(--text-muted); transition:all 0.2s; }
+.sp-dot.cur  { border-color:var(--saffron); color:var(--saffron); background:var(--saffron-glow); }
+.sp-dot.dg   { border-color:var(--green); background:var(--green); color:#fff; }
+.sp-dot.db   { border-color:var(--red);   background:var(--red);   color:#fff; }
+.sp-dot.dn   { border-color:var(--amber); background:var(--amber); color:#fff; }
+
+/* Results */
+.res-card { background:#fff; border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--shadow-xl); display:none; overflow:hidden; }
+.res-card.show { display:block; animation:fadeUp 0.4s ease; }
+.res-head { background:var(--navy); padding:32px; text-align:center; position:relative; overflow:hidden; }
+.res-head::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 80% at 50% 0%, rgba(255,107,0,0.18) 0%, transparent 65%); }
+.res-head .oc-icon { font-size:3.5rem; position:relative; }
+.res-head .oc-title { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:#fff; margin:8px 0 4px; position:relative; }
+.res-head .oc-pct { font-family:'Space Grotesk',sans-serif; font-size:3rem; font-weight:900; color:var(--saffron); position:relative; }
+.res-body { padding:24px; }
+.rv-item { border:1px solid var(--border); border-radius:var(--r-md); padding:14px; margin-bottom:10px; }
+.rv-item.rc { border-color:var(--green); background:var(--green-soft); }
+.rv-item.rb { border-color:var(--red);   background:var(--red-soft); }
+.rv-item.rn { border-color:var(--amber); background:var(--amber-soft); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="drill-top">
+    <div class="d-icon">{{ scenario.icon }}</div>
+    <div>
+        <h2>{{ scenario.title }}</h2>
+        <div class="d-sub">{{ scenario.description }}</div>
+    </div>
+</div>
+
+<div class="drill-layout">
+    <div>
+        {% for step in scenario.steps %}
+        <div class="step-card {% if loop.first %}active{% endif %}" id="step-{{ loop.index0 }}" data-step="{{ loop.index0 }}">
+            <div class="step-card-head">
+                <span>Scenario {{ loop.index }} of {{ scenario.steps|length }}</span>
+                <span style="color:var(--saffron-light)">{{ scenario.disaster.title() }} Drill</span>
+            </div>
+            <div class="step-card-body">
+                <div class="sit-box">
+                    <div class="sit-lbl">📍 Current Situation</div>
+                    {{ step.situation }}
+                </div>
+                <div class="q-text">❓ {{ step.question }}</div>
+                <div class="choices" data-step-id="{{ step.id }}">
+                    {% for ch in step.choices %}
+                    <button class="choice-btn" data-cid="{{ ch.id }}" data-outcome="{{ ch.outcome }}"
+                            onclick="pick(this,'{{ step.id }}','{{ ch.id }}','{{ ch.outcome }}',{{ loop.index0 }})">
+                        <span class="choice-letter">{{ ch.id.upper() }}</span>{{ ch.text }}
+                    </button>
+                    {% endfor %}
+                </div>
+                <div class="fb-box" id="fb-{{ loop.index0 }}"></div>
+            </div>
+            <div class="step-card-foot">
+                <a href="/drills" style="font-size:12px;color:var(--text-muted);text-decoration:none">‹ Back</a>
+                <button class="btn btn-saffron btn-sm" id="ns-{{ loop.index0 }}" onclick="nextStep({{ loop.index0 }},{{ scenario.steps|length }})" style="display:none">
+                    {% if loop.last %}View Results →{% else %}Next Scenario →{% endif %}
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="res-card" id="res-card">
+            <div class="res-head">
+                <div class="oc-icon" id="oc-icon">🎉</div>
+                <div class="oc-title" id="oc-title">Drill Complete!</div>
+                <div class="oc-pct" id="oc-pct">0%</div>
+                <div style="font-size:13px;color:rgba(255,255,255,0.60);margin-top:4px;position:relative" id="oc-msg"></div>
+            </div>
+            <div class="res-body">
+                <div class="progress" style="margin-bottom:14px"><div class="progress-bar" id="res-prog" style="width:0%"></div></div>
+                <div id="pts-disp" style="font-size:18px;font-weight:800;color:var(--green);text-align:center;margin-bottom:4px"></div>
+                <div id="badge-disp" style="font-size:13px;text-align:center;margin-bottom:20px"></div>
+                <div id="fb-review" style="margin-bottom:20px"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                    <a href="/drills/{{ scenario.id }}" class="btn btn-outline btn-sm">🔄 Try Again</a>
+                    <a href="/drills" class="btn btn-primary btn-sm">⚡ More Drills</a>
+                    <a href="/dashboard" class="btn btn-success btn-sm">📊 Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card" style="margin-bottom:12px">
+            <div class="card-head">Progress</div>
+            <div class="card-body" style="padding:0 20px">
+                {% for step in scenario.steps %}
+                <div class="sp-item">
+                    <div class="sp-dot {% if loop.first %}cur{% endif %}" id="dot-{{ loop.index0 }}">{{ loop.index }}</div>
+                    <div style="color:var(--text-muted)">Scenario {{ loop.index }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-head">💡 Remember</div>
+            <div class="card-body" style="font-size:12px;color:var(--text-muted);line-height:2">
+                1️⃣ Stay calm<br>
+                2️⃣ Assess situation<br>
+                3️⃣ Call <strong style="color:var(--red)">112</strong><br>
+                4️⃣ Follow NDMA protocols<br>
+                5️⃣ Help others safely<br><br>
+                <strong style="color:var(--navy)">NDMA: 1078</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const SID="{{ scenario.id }}",TOTAL={{ scenario.steps|length }};
+const FBS={{% for step in scenario.steps %}"{{ step.id }}":{{ step.feedback|tojson }},{% endfor %}};
+let choices={};
+function pick(btn,stepId,cid,outcome,si){
+    btn.closest('.choices').querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;if(b===btn)b.classList.add(outcome==='good'?'sg':outcome==='bad'?'sb':'sn');});
+    choices[stepId]=cid;
+    const fb=document.getElementById('fb-'+si);
+    fb.textContent=FBS[stepId][outcome]||FBS[stepId]['neutral']||'';
+    fb.className='fb-box show fb-'+outcome;
+    document.getElementById('ns-'+si).style.display='flex';
+    const dot=document.getElementById('dot-'+si);dot.classList.remove('cur');dot.classList.add(outcome==='good'?'dg':outcome==='bad'?'db':'dn');
+    if(si+1<TOTAL)document.getElementById('dot-'+(si+1)).classList.add('cur');
+}
+function nextStep(ci,tot){
+    if(ci+1>=tot){submitDrill();return;}
+    document.getElementById('step-'+ci).classList.remove('active');
+    document.getElementById('step-'+(ci+1)).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+async function submitDrill(){
+    const r=await fetch('/drills/'+SID+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choices})});
+    const d=await r.json();
+    document.querySelectorAll('.step-card').forEach(c=>c.style.display='none');
+    document.getElementById('res-card').classList.add('show');
+    const icons={survived:'🎉',injured:'⚠️',failed:'😰'};
+    document.getElementById('oc-icon').textContent=icons[d.outcome]||'🎉';
+    document.getElementById('oc-title').textContent=d.outcome==='survived'?'You Survived!':d.outcome==='injured'?'Survived with Injuries':'Drill Failed';
+    document.getElementById('oc-pct').textContent=d.percentage+'%';
+    document.getElementById('res-prog').style.width=d.percentage+'%';
+    document.getElementById('oc-msg').textContent=d.outcome_msg;
+    document.getElementById('pts-disp').textContent='+'+d.points+' points earned!';
+    document.getElementById('badge-disp').textContent=d.badge_icon+' Badge: '+d.badge+' · Total: '+d.total_points+' pts';
+    let html='<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:12px">Decision Review</div>';
+    d.feedback.forEach((f,i)=>{const cls=f.is_correct?'rc':f.points>0?'rn':'rb';html+=`<div class="rv-item ${cls}"><div style="font-size:10px;color:#888;text-transform:uppercase;margin-bottom:3px">Scenario ${i+1}</div><div style="font-weight:600;font-size:13px;margin-bottom:3px">📍 ${f.situation}</div><div style="font-size:12px;margin-bottom:3px">Your choice: <em>${f.choice}</em></div><div style="font-size:12px">${f.feedback}</div><div style="font-size:12px;color:var(--green);font-weight:700;margin-top:4px">+${f.points} pts</div></div>`;});
+    document.getElementById('fb-review').innerHTML=html;
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+{% endblock %}

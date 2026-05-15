@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafeSchool AI — Disaster Preparedness{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --saffron:       #FF6B00;
+            --saffron-light: #FF9A3C;
+            --saffron-glow:  rgba(255,107,0,0.18);
+            --navy:          #0A1628;
+            --navy-mid:      #0D2137;
+            --navy-soft:     #162D4A;
+            --blue-accent:   #1E6FD9;
+            --green:         #0F9D58;
+            --green-soft:    rgba(15,157,88,0.12);
+            --red:           #D93025;
+            --red-soft:      rgba(217,48,37,0.12);
+            --amber:         #F4A100;
+            --amber-soft:    rgba(244,161,0,0.12);
+            --white:         #FFFFFF;
+            --surface:       #F7F9FC;
+            --surface-2:     #EEF2F8;
+            --border:        rgba(10,22,40,0.10);
+            --border-strong: rgba(10,22,40,0.18);
+            --text-primary:  #0A1628;
+            --text-secondary:#3D5166;
+            --text-muted:    #7A8FA6;
+            --shadow-xs:     0 1px 3px rgba(10,22,40,0.08);
+            --shadow-sm:     0 2px 8px rgba(10,22,40,0.10);
+            --shadow-md:     0 4px 20px rgba(10,22,40,0.12);
+            --shadow-lg:     0 12px 40px rgba(10,22,40,0.16);
+            --shadow-xl:     0 24px 64px rgba(10,22,40,0.20);
+            --r-sm:  6px;
+            --r-md:  12px;
+            --r-lg:  20px;
+            --r-xl:  28px;
+            --r-full:9999px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--surface);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── TICKER ─────────────────────────────────────── */
+        .ticker-wrap {
+            background: var(--navy);
+            border-bottom: 2px solid var(--saffron);
+            padding: 7px 0;
+            overflow: hidden;
+        }
+        .ticker-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .ticker-badge {
+            background: var(--saffron);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: var(--r-full);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .ticker-scroll {
+            overflow: hidden;
+            flex: 1;
+        }
+        .ticker-text {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            animation: scroll-ticker 40s linear infinite;
+        }
+        @keyframes scroll-ticker {
+            0%   { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ─── HEADER ─────────────────────────────────────── */
+        .site-header {
+            background: var(--navy);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .site-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 80% at 80% 50%, rgba(255,107,0,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 10% 50%, rgba(30,111,217,0.10) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            position: relative;
+        }
+        .header-logo {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, var(--saffron), var(--saffron-light));
+            border-radius: var(--r-md);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.7rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(255,107,0,0.25), var(--shadow-md);
+        }
+        .header-brand { flex: 1; }
+        .header-brand .sup {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--saffron);
+            opacity: 0.9;
+        }
+        .header-brand h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.1;
+            letter-spacing: -0.3px;
+        }
+        .header-brand h1 em {
+            font-style: normal;
+            color: var(--saffron);
+        }
+        .header-brand .sub {
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.50);
+            margin-top: 1px;
+        }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .sos-btn {
+            display: flex; align-items: center; gap: 7px;
+            background: var(--red);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: var(--r-full);
+            text-decoration: none;
+            box-shadow: 0 0 0 0 rgba(217,48,37,0.4);
+            animation: sos-pulse 2.5s ease infinite;
+            transition: background 0.2s;
+        }
+        .sos-btn:hover { background: #b52820; animation: none; }
+        @keyframes sos-pulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(217,48,37,0.4); }
+            50%      { box-shadow: 0 0 0 8px rgba(217,48,37,0); }
+        }
+        .tricolor {
+            display: flex; height: 3px; width: 100px; border-radius: var(--r-full); overflow: hidden;
+        }
+        .tricolor div { flex: 1; }
+
+        /* ─── NAV ────────────────────────────────────────── */
+        .main-nav {
+            background: var(--navy-mid);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            position: sticky; top: 0; z-index: 200;
+            backdrop-filter: blur(12px);
+        }
+        .nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: stretch;
+            height: 52px;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 6px;
+            padding: 0 14px;
+            color: rgba(255,255,255,0.70);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.15s;
+            border-bottom: 2px solid transparent;
+            position: relative;
+        }
+        .nav-link:hover { color: #fff; }
+        .nav-link.active {
+            color: #fff;
+            border-bottom-color: var(--saffron);
+            font-weight: 600;
+        }
+        .nav-link .nav-icon { font-size: 15px; }
+        .nav-spacer { flex: 1; }
+        .nav-user-chip {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0 14px;
+            border-left: 1px solid rgba(255,255,255,0.08);
+            font-size: 12px;
+            color: rgba(255,255,255,0.65);
+        }
+        .pts-chip {
+            background: var(--saffron);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: var(--r-full);
+        }
+        .nav-cta {
+            display: flex; align-items: center; gap: 6px;
+            margin: 8px 0 8px 8px;
+            padding: 0 16px;
+            background: var(--saffron);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: var(--r-full);
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .nav-cta:hover { background: #e55a00; }
+
+        /* ─── PAGE WRAPPER ───────────────────────────────── */
+        .page-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 24px 60px;
+        }
+
+        /* ─── SECTION TITLE ──────────────────────────────── */
+        .sec-title {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 20px;
+        }
+        .sec-title-line {
+            width: 4px; height: 22px;
+            background: linear-gradient(180deg, var(--saffron), var(--saffron-light));
+            border-radius: var(--r-full);
+            flex-shrink: 0;
+        }
+        .sec-title h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+        .sec-title .sec-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* ─── CARDS ──────────────────────────────────────── */
+        .card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .card-head {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.1px;
+        }
+        .card-body { padding: 20px; }
+
+        /* ─── BUTTONS ────────────────────────────────────── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 20px;
+            border: none; border-radius: var(--r-full);
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 600;
+            text-decoration: none;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--navy);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-primary:hover { background: var(--navy-soft); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-saffron {
+            background: linear-gradient(135deg, var(--saffron), var(--saffron-light));
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(255,107,0,0.35);
+        }
+        .btn-saffron:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,0,0.45); }
+        .btn-danger { background: var(--red); color: #fff; }
+        .btn-danger:hover { background: #b52820; transform: translateY(-1px); }
+        .btn-success { background: var(--green); color: #fff; }
+        .btn-success:hover { background: #0b8049; transform: translateY(-1px); }
+        .btn-ghost {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+        .btn-ghost:hover { background: rgba(255,255,255,0.20); }
+        .btn-outline {
+            background: transparent;
+            color: var(--navy);
+            border: 1.5px solid var(--border-strong);
+        }
+        .btn-outline:hover { background: var(--surface-2); }
+        .btn-sm  { padding: 6px 14px; font-size: 12px; }
+        .btn-lg  { padding: 12px 28px; font-size: 15px; }
+        .btn-xl  { padding: 15px 36px; font-size: 16px; font-weight: 700; }
+
+        /* ─── TAGS / BADGES ──────────────────────────────── */
+        .tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px;
+            border-radius: var(--r-full);
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .tag-red    { background: var(--red-soft);   color: var(--red); }
+        .tag-amber  { background: var(--amber-soft);  color: #9A6500; }
+        .tag-green  { background: var(--green-soft);  color: #0A7040; }
+        .tag-blue   { background: rgba(30,111,217,0.10); color: var(--blue-accent); }
+        .tag-navy   { background: rgba(10,22,40,0.07); color: var(--navy); }
+        .tag-saffron{ background: var(--saffron-glow); color: var(--saffron); }
+
+        /* ─── ALERTS ─────────────────────────────────────── */
+        .alert {
+            padding: 11px 16px;
+            border-radius: var(--r-md);
+            margin-bottom: 14px;
+            font-size: 13px;
+            display: flex; align-items: flex-start; gap: 9px;
+        }
+        .alert-danger  { background: var(--red-soft);   border-left: 3px solid var(--red);   color: #7A1A14; }
+        .alert-success { background: var(--green-soft);  border-left: 3px solid var(--green);  color: #0A5030; }
+        .alert-warning { background: var(--amber-soft);  border-left: 3px solid var(--amber);  color: #7A5000; }
+        .alert-info    { background: rgba(30,111,217,0.08); border-left: 3px solid var(--blue-accent); color: #0D3A7A; }
+
+        /* ─── PROGRESS ───────────────────────────────────── */
+        .progress {
+            background: var(--surface-2);
+            border-radius: var(--r-full);
+            height: 6px; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--saffron), var(--saffron-light));
+            border-radius: var(--r-full);
+            transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        /* ─── GRID ───────────────────────────────────────── */
+        .grid { display: grid; gap: 16px; }
+        .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        /* ─── DIVIDER ────────────────────────────────────── */
+        .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+        /* ─── FOOTER ─────────────────────────────────────── */
+        .site-footer {
+            background: var(--navy);
+            color: rgba(255,255,255,0.60);
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        .site-footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--saffron), var(--saffron-light), #fff, var(--green));
+        }
+        .footer-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px 24px 28px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 32px;
+        }
+        .footer-brand h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px; font-weight: 700;
+            color: #fff; margin-bottom: 8px;
+        }
+        .footer-brand h3 em { font-style: normal; color: var(--saffron); }
+        .footer-brand p { font-size: 12px; line-height: 1.8; margin-bottom: 16px; }
+        .footer-nums { display: flex; flex-wrap: wrap; gap: 8px; }
+        .footer-num-chip {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--r-md);
+            padding: 6px 12px;
+            font-size: 12px; font-weight: 700;
+            color: #fff;
+        }
+        .footer-num-chip span { color: var(--saffron); }
+        .footer-col h4 {
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+            color: var(--saffron);
+            margin-bottom: 12px;
+        }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 7px; }
+        .footer-col ul li a {
+            color: rgba(255,255,255,0.55);
+            text-decoration: none; font-size: 13px;
+            transition: color 0.15s;
+        }
+        .footer-col ul li a:hover { color: #fff; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 16px 24px;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* ─── ANIMATIONS ─────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.45s cubic-bezier(0.4,0,0.2,1) both; }
+
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* ─── SCROLLBAR ──────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--surface); }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+        /* ─── RESPONSIVE ─────────────────────────────────── */
+        @media (max-width: 768px) {
+            .header-right { display: none; }
+            .nav-inner { overflow-x: auto; }
+            .nav-user-chip { display: none; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .page-wrap { padding: 16px 14px 40px; }
+        }
+        @media (max-width: 480px) {
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ─── AI RESPONSE ────────────────────────────────── */
+        .ai-msg strong { font-weight: 700; }
+        .ai-msg br { display: block; margin: 2px 0; }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+    <div class="ticker-inner">
+        <span class="ticker-badge">⚠ Live Alerts</span>
+        <div class="ticker-scroll">
+            <span class="ticker-text">
+                🌊 Flood Alert: Brahmaputra river levels rising in Assam — Follow ASDMA guidelines &nbsp;&nbsp;|&nbsp;&nbsp;
+                🌀 IMD: Cyclone watch issued for Bay of Bengal — Coastal Odisha &amp; AP on alert &nbsp;&nbsp;|&nbsp;&nbsp;
+                🌍 Minor tremors recorded in Uttarakhand — No damage reported &nbsp;&nbsp;|&nbsp;&nbsp;
+                📞 NDMA Helpline: 1078 &nbsp;&nbsp;|&nbsp;&nbsp; National Emergency: 112
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Header -->
+<header class="site-header">
+    <div class="header-inner">
+        <div class="header-logo">🛡️</div>
+        <div class="header-brand">
+            <div class="sup">Ministry of Education · NDMA · Government of India</div>
+            <h1>SafeSchool <em>AI</em></h1>
+            <div class="sub">Disaster Preparedness Platform for Indian Schools &amp; Colleges</div>
+        </div>
+        <div class="header-right">
+            <div class="tricolor">
+                <div style="background:#FF6B00"></div>
+                <div style="background:#fff"></div>
+                <div style="background:#0F9D58"></div>
+            </div>
+            <a href="/emergency" class="sos-btn">🚨 112 Emergency</a>
+        </div>
+    </div>
+</header>
+
+<!-- Nav -->
+<nav class="main-nav">
+    <div class="nav-inner">
+        <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">
+            <span class="nav-icon">⌂</span> Home
+        </a>
+        {% if user %}
+        <a href="/dashboard" class="nav-link {% if '/dashboard' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">◫</span> Dashboard
+        </a>
+        <a href="/quiz" class="nav-link {% if '/quiz' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">◎</span> Quiz
+        </a>
+        <a href="/drills" class="nav-link {% if '/drills' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">⚡</span> Drills
+        </a>
+        <a href="/chatbot" class="nav-link {% if '/chatbot' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">✦</span> AI Chat
+        </a>
+        {% endif %}
+        <a href="/alerts" class="nav-link {% if '/alerts' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">◉</span> Alerts
+        </a>
+        <a href="/emergency" class="nav-link {% if '/emergency' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">☎</span> Emergency
+        </a>
+        <div class="nav-spacer"></div>
+        {% if user %}
+        <div class="nav-user-chip">
+            <span>{{ badge_icons.get(user.badge_level,'🌱') if badge_icons is defined else '🌱' }}</span>
+            <span>{{ user.full_name.split()[0] }}</span>
+            <span class="pts-chip">{{ user.points }} pts</span>
+        </div>
+        <a href="/logout" class="nav-link" style="font-size:12px">↩ Logout</a>
+        {% else %}
+        <a href="/login" class="nav-link">Login</a>
+        <a href="/register" class="nav-cta">Get Started →</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Content -->
+<main id="main-content">
+    <div class="page-wrap fade-up">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <h3>SafeSchool <em>AI</em></h3>
+            <p>India's AI-powered disaster preparedness platform for schools and colleges. Aligned with NDMA guidelines and the Sendai Framework 2015–2030.</p>
+            <div class="footer-nums">
+                <div class="footer-num-chip">🚨 <span>112</span></div>
+                <div class="footer-num-chip">🏛 <span>1078</span> NDMA</div>
+                <div class="footer-num-chip">🔥 <span>101</span> Fire</div>
+                <div class="footer-num-chip">🚑 <span>102</span> Ambulance</div>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/quiz">Take a Quiz</a></li>
+                <li><a href="/drills">Virtual Drills</a></li>
+                <li><a href="/chatbot">AI Assistant</a></li>
+                <li><a href="/alerts">Region Alerts</a></li>
+                <li><a href="/emergency">Emergency Directory</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Disaster Types</h4>
+            <ul>
+                <li><a href="/quiz/earthquake">🌍 Earthquake</a></li>
+                <li><a href="/quiz/flood">🌊 Flood</a></li>
+                <li><a href="/quiz/fire">🔥 Fire Safety</a></li>
+                <li><a href="/quiz/cyclone">🌀 Cyclone</a></li>
+                <li><a href="/quiz/general">📋 General Prep</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Official Links</h4>
+            <ul>
+                <li><a href="https://ndma.gov.in" target="_blank">NDMA</a></li>
+                <li><a href="https://ndrf.gov.in" target="_blank">NDRF</a></li>
+                <li><a href="https://imd.gov.in" target="_blank">IMD</a></li>
+                <li><a href="https://india.gov.in" target="_blank">India.gov.in</a></li>
+                <li><a href="https://education.gov.in" target="_blank">Ministry of Education</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2025 SafeSchool AI · Powered by Gemini AI · NDMA &amp; Sendai Framework 2015–2030</span>
+        <span>🇮🇳 Government of India Initiative</span>
+    </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

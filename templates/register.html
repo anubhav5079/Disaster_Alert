@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Register — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.reg-wrap { display:grid; grid-template-columns:1fr 440px; gap:28px; align-items:start; max-width:900px; margin:0 auto; }
+.reg-left { background:var(--navy); border-radius:var(--r-xl); padding:40px; color:#fff; position:relative; overflow:hidden; }
+.reg-left::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 80% 20%, rgba(255,107,0,0.15) 0%, transparent 60%); }
+.reg-left-c { position:relative; }
+.reg-left h2 { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; margin-bottom:10px; }
+.reg-left h2 em { font-style:normal; color:var(--saffron); }
+.reg-left p { font-size:13px; color:rgba(255,255,255,0.60); line-height:1.8; margin-bottom:20px; }
+.badge-levels { display:flex; flex-direction:column; gap:8px; }
+.bl-item { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); border-radius:var(--r-md); padding:10px 14px; font-size:13px; }
+.bl-item .pts { color:var(--saffron); font-weight:700; margin-left:auto; font-size:12px; }
+
+.reg-card { background:#fff; border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--shadow-lg); overflow:hidden; }
+.reg-card-head { padding:24px 28px 0; }
+.reg-card-head h3 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text-primary); margin-bottom:4px; }
+.reg-card-head p { font-size:13px; color:var(--text-muted); }
+.reg-card-body { padding:24px 28px 28px; }
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px; }
+.form-input { width:100%; padding:10px 14px; border:1.5px solid var(--border-strong); border-radius:var(--r-md); font-size:14px; font-family:'Inter',sans-serif; color:var(--text-primary); background:var(--surface); outline:none; transition:border-color 0.15s,box-shadow 0.15s; }
+.form-input:focus { border-color:var(--saffron); box-shadow:0 0 0 3px var(--saffron-glow); background:#fff; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:768px) { .reg-wrap{grid-template-columns:1fr;} .reg-left{display:none;} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="reg-wrap">
+    <div class="reg-left">
+        <div class="reg-left-c">
+            <div style="font-size:2.5rem;margin-bottom:16px">🚀</div>
+            <h2>Join SafeSchool <em>AI</em></h2>
+            <p>Register to access India's premier disaster preparedness platform. Build your preparedness score and help make your school safer.</p>
+            <p>Your progress is tracked through a badge system aligned with NDMA preparedness levels:</p>
+            <div class="badge-levels">
+                <div class="bl-item">🌱 <strong>Beginner</strong> — Starting your journey <span class="pts">0 pts</span></div>
+                <div class="bl-item">🔵 <strong>Aware</strong> — Basic knowledge gained <span class="pts">100 pts</span></div>
+                <div class="bl-item">🟡 <strong>Prepared</strong> — Ready for emergencies <span class="pts">300 pts</span></div>
+                <div class="bl-item">🛡️ <strong>Guardian</strong> — Community protector <span class="pts">600 pts</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="reg-card">
+        <div class="reg-card-head">
+            <h3>Create Account</h3>
+            <p>Fill in your details to get started</p>
+        </div>
+        <div class="reg-card-body">
+            {% if error %}<div class="alert alert-danger">⚠️ {{ error }}</div>{% endif %}
+            <form method="post" action="/register">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="full_name" class="form-input" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Username *</label>
+                        <input type="text" name="username" class="form-input" placeholder="Choose username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" name="password" class="form-input" placeholder="Set password" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Role *</label>
+                        <select name="role" class="form-input">
+                            <option value="student">🎓 Student</option>
+                            <option value="teacher">👩‍🏫 Teacher</option>
+                            <option value="admin">👨‍💼 Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State *</label>
+                        <select name="state" class="form-input">
+                            <option>Maharashtra</option><option>Gujarat</option><option>Bihar</option>
+                            <option>Assam</option><option>Kerala</option><option>Odisha</option>
+                            <option>Andhra Pradesh</option><option>Uttarakhand</option>
+                            <option>Himachal Pradesh</option><option>Tamil Nadu</option>
+                            <option>West Bengal</option><option>Rajasthan</option>
+                            <option>Uttar Pradesh</option><option>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">School / College Name</label>
+                    <input type="text" name="school" class="form-input" placeholder="Your institution name">
+                </div>
+                <button type="submit" class="btn btn-saffron" style="width:100%;justify-content:center;padding:12px">
+                    Create Account →
+                </button>
+            </form>
+            <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text-muted)">
+                Already registered? <a href="/login" style="color:var(--saffron);font-weight:600">Login here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

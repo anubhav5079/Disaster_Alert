@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Emergency Directory — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.sos-hero {
+    background: var(--red);
+    border-radius: var(--r-xl);
+    padding: 32px 40px;
+    display: flex; align-items: center; gap: 28px;
+    margin-bottom: 28px;
+    position: relative; overflow: hidden;
+}
+.sos-hero::before {
+    content: '112';
+    position: absolute; right: 40px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 120px; font-weight: 900;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+}
+.sos-hero .big-num {
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 64px; font-weight: 900;
+    color: #fff; line-height: 1;
+    flex-shrink: 0;
+}
+.sos-hero h3 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.sos-hero p { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 14px; }
+
+.num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 28px; }
+.num-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    text-align: center;
+    box-shadow: var(--shadow-xs);
+    transition: all 0.18s;
+}
+.num-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+.num-card-top { padding: 18px 12px 12px; }
+.num-card-top .ic { font-size: 2rem; margin-bottom: 6px; }
+.num-card-top .n {
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 2rem; font-weight: 900; line-height: 1;
+    margin-bottom: 4px;
+}
+.num-card-top .name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.num-card-top .desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.num-card-bot { padding: 8px; border-top: 1px solid var(--border); background: var(--surface); }
+.call-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 16px;
+    background: var(--red); color: #fff;
+    border-radius: var(--r-full);
+    font-size: 12px; font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.call-link:hover { background: #b52820; }
+
+.sos-steps { list-style: none; }
+.sos-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+.sos-step:last-child { border-bottom: none; }
+.step-num {
+    width: 28px; height: 28px;
+    background: var(--saffron);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px;
+    color: #fff; flex-shrink: 0;
+}
+.org-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.15s;
+}
+.org-card:hover { box-shadow: var(--shadow-md); }
+.org-icon { font-size: 2rem; flex-shrink: 0; }
+.org-name { font-weight: 700; font-size: 14px; color: var(--text-primary); }
+.org-full { font-size: 12px; color: var(--text-muted); }
+.org-link { color: var(--blue-accent); font-size: 11px; text-decoration: none; }
+.org-link:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="sec-title" style="margin-bottom:20px">
+    <div class="sec-title-line"></div><h2>Emergency Directory</h2>
+</div>
+
+<div class="sos-hero">
+    <div class="big-num">112</div>
+    <div>
+        <h3>🚨 National Emergency Number</h3>
+        <p>Connects to Police, Fire Brigade, and Ambulance — available 24×7 across India</p>
+        <a href="tel:112" class="btn btn-lg" style="background:#fff;color:var(--red);font-weight:800">📞 Call 112 Now</a>
+    </div>
+</div>
+
+<div class="grid g2" style="margin-bottom:28px;align-items:start">
+    <div class="card">
+        <div class="card-head" style="background:var(--red);color:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0">⚡ Emergency SOS Protocol</div>
+        <div class="card-body" style="background:var(--navy);border-radius:0 0 var(--r-lg) var(--r-lg)">
+            <ul class="sos-steps">
+                <li class="sos-step"><div class="step-num">1</div><div style="color:rgba(255,255,255,0.80)"><strong style="color:#fff">Stay Calm</strong> — Take a breath. Panic leads to poor decisions.</div></li>
+                <li class="sos-step"><div class="step-num">2</div><div style="color:rgba(255,255,255,0.80)"><strong style="color:#fff">Ensure Safety</strong> — Move to a safe location if possible.</div></li>
+                <li class="sos-step"><div class="step-num">3</div><div style="color:rgba(255,255,255,0.80)"><strong style="color:#fff">Call 112</strong> — State your location, nature of emergency, and number of people affected.</div></li>
+                <li class="sos-step"><div class="step-num">4</div><div style="color:rgba(255,255,255,0.80)"><strong style="color:#fff">Follow Instructions</strong> — The operator will guide you until help arrives.</div></li>
+                <li class="sos-step"><div class="step-num">5</div><div style="color:rgba(255,255,255,0.80)"><strong style="color:#fff">Help Others</strong> — Assist injured people if it is safe to do so.</div></li>
+            </ul>
+        </div>
+    </div>
+    <div>
+        <div class="card" style="margin-bottom:14px">
+            <div class="card-head">💾 Save These Numbers Now</div>
+            <div class="card-body">
+                <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Don't wait for an emergency. Save these in your phone contacts today.</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div style="background:var(--red-soft);border:1px solid rgba(217,48,37,0.2);border-radius:var(--r-md);padding:12px;text-align:center">
+                        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:900;color:var(--red)">112</div>
+                        <div style="font-size:11px;font-weight:600;color:var(--red)">National Emergency</div>
+                    </div>
+                    <div style="background:rgba(10,22,40,0.05);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;text-align:center">
+                        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:900;color:var(--navy)">1078</div>
+                        <div style="font-size:11px;font-weight:600;color:var(--navy)">NDMA Helpline</div>
+                    </div>
+                    <div style="background:var(--red-soft);border:1px solid rgba(217,48,37,0.2);border-radius:var(--r-md);padding:12px;text-align:center">
+                        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:900;color:var(--red)">101</div>
+                        <div style="font-size:11px;font-weight:600;color:var(--red)">Fire Brigade</div>
+                    </div>
+                    <div style="background:var(--green-soft);border:1px solid rgba(15,157,88,0.2);border-radius:var(--r-md);padding:12px;text-align:center">
+                        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:900;color:var(--green)">102</div>
+                        <div style="font-size:11px;font-weight:600;color:var(--green)">Ambulance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sec-title" style="margin-bottom:16px"><div class="sec-title-line"></div><h2>All Emergency Numbers</h2></div>
+<div class="num-grid">
+    {% for c in contacts.national %}
+    <div class="num-card">
+        <div class="num-card-top">
+            <div class="ic">{{ c.icon }}</div>
+            <div class="n" style="color:{% if c.number in ['112','101'] %}var(--red){% elif c.number=='102' %}var(--green){% elif c.number=='1078' %}var(--navy){% else %}var(--saffron){% endif %}">{{ c.number }}</div>
+            <div class="name">{{ c.name }}</div>
+            <div class="desc">{{ c.desc }}</div>
+        </div>
+        <div class="num-card-bot">
+            <a href="tel:{{ c.number }}" class="call-link">📞 Call {{ c.number }}</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="sec-title" style="margin-bottom:16px"><div class="sec-title-line"></div><h2>Key Organizations</h2></div>
+<div class="grid g2">
+    {% for o in contacts.organizations %}
+    <div class="org-card">
+        <div class="org-icon">{{ o.icon }}</div>
+        <div>
+            <div class="org-name">{{ o.name }}</div>
+            <div class="org-full">{{ o.full }}</div>
+            <a href="https://{{ o.website }}" target="_blank" class="org-link">🌐 {{ o.website }}</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

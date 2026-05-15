@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+.stat-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.18s;
+    position: relative;
+    overflow: hidden;
+}
+.stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+}
+.stat-box:hover { box-shadow: var(--shadow-md); }
+.stat-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: var(--r-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+}
+.stat-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px; font-weight: 700;
+    color: var(--text-primary); line-height: 1;
+}
+.stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+.badge-card {
+    background: var(--navy);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+.badge-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,107,0,0.18) 0%, transparent 65%);
+}
+.badge-card .big-icon { font-size: 3.5rem; position: relative; }
+.badge-card .badge-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px; font-weight: 700;
+    margin: 8px 0 4px; position: relative;
+}
+.badge-card .badge-pts { font-size: 12px; color: rgba(255,255,255,0.55); position: relative; }
+.badge-card .progress { margin: 14px 0 6px; background: rgba(255,255,255,0.12); position: relative; }
+.badge-card .next-lbl { font-size: 11px; color: rgba(255,255,255,0.45); position: relative; }
+
+.lb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lb-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+}
+.lb-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.lb-table tr:last-child td { border-bottom: none; }
+.lb-table tr:hover td { background: var(--surface); }
+.lb-table tr.me td { background: #FFF8F0; font-weight: 600; }
+.rank-icon { font-size: 1.1rem; }
+
+.act-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+.act-row:last-child { border-bottom: none; }
+.act-icon { font-size: 1.4rem; flex-shrink: 0; }
+.act-title { font-weight: 600; color: var(--text-primary); }
+.act-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.act-pts { font-weight: 700; color: var(--green); font-size: 13px; margin-left: auto; white-space: nowrap; }
+
+.next-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+.next-item:last-child { border-bottom: none; }
+.next-item a { color: var(--text-primary); text-decoration: none; font-weight: 500; flex: 1; }
+.next-item a:hover { color: var(--saffron); }
+.next-pts { font-size: 11px; font-weight: 700; color: var(--saffron); }
+
+.admin-stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 18px; }
+.admin-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px;
+    text-align: center;
+}
+.admin-stat .n { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+.admin-stat .l { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+@media (max-width: 900px) { .stat-row { grid-template-columns: 1fr 1fr; } .admin-stat-row { grid-template-columns: 1fr 1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+
+<div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px">
+    <div>
+        <h2 style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text-primary)">
+            Welcome back, {{ user.full_name.split()[0] }} 👋
+        </h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:3px">
+            {{ user.role.title() }} · {{ user.school }} · {{ user.state }}
+        </p>
+    </div>
+    <div style="display:flex; gap:8px">
+        <a href="/quiz" class="btn btn-outline btn-sm">🎯 Take Quiz</a>
+        <a href="/drills" class="btn btn-saffron btn-sm">⚡ Start Drill</a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stat-row">
+    <div class="stat-box" style="--c:var(--saffron)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--saffron)"></div>
+        <div class="stat-icon-wrap" style="background:var(--saffron-glow)">⭐</div>
+        <div><div class="stat-val">{{ user.points }}</div><div class="stat-lbl">Total Points</div></div>
+    </div>
+    <div class="stat-box">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--green)"></div>
+        <div class="stat-icon-wrap" style="background:var(--green-soft)">📝</div>
+        <div><div class="stat-val">{{ recent_quizzes|length }}</div><div class="stat-lbl">Quizzes Done</div></div>
+    </div>
+    <div class="stat-box">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--red)"></div>
+        <div class="stat-icon-wrap" style="background:var(--red-soft)">⚡</div>
+        <div><div class="stat-val">{{ recent_drills|length }}</div><div class="stat-lbl">Drills Done</div></div>
+    </div>
+    <div class="stat-box">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-accent)"></div>
+        <div class="stat-icon-wrap" style="background:rgba(30,111,217,0.10)">{{ badge_icons.get(user.badge_level,'🌱') }}</div>
+        <div><div class="stat-val" style="font-size:16px;margin-top:4px">{{ user.badge_level }}</div><div class="stat-lbl">Badge Level</div></div>
+    </div>
+</div>
+
+<div class="grid g2" style="margin-bottom:24px">
+    <!-- Badge + Next Steps -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="badge-card">
+            <div class="big-icon">{{ badge_icons.get(user.badge_level,'🌱') }}</div>
+            <div class="badge-name">{{ user.badge_level }}</div>
+            <div class="badge-pts">{{ user.points }} points earned</div>
+            {% set next_pts = 600 if user.badge_level=='Prepared' else (300 if user.badge_level=='Aware' else (100 if user.badge_level=='Beginner' else 600)) %}
+            {% set pct = [((user.points/next_pts)*100)|int,100]|min %}
+            <div class="progress" style="height:5px"><div class="progress-bar" style="width:{{pct}}%"></div></div>
+            <div class="next-lbl">
+                {% if user.badge_level!='Guardian' %}{{ next_pts-user.points }} pts to next badge
+                {% else %}🏆 Maximum badge achieved!{% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-head">🎯 Recommended Next Steps</div>
+            <div class="card-body" style="padding:0 20px">
+                <div class="next-item"><span>⚡</span><a href="/drills">Practice a Virtual Drill</a><span class="next-pts">+120 pts</span></div>
+                <div class="next-item"><span>📝</span><a href="/quiz">Take a Disaster Quiz</a><span class="next-pts">+100 pts</span></div>
+                <div class="next-item"><span>✦</span><a href="/chatbot">Ask the AI Assistant</a></div>
+                <div class="next-item"><span>📍</span><a href="/alerts">Check Your Region's Risks</a></div>
+                <div class="next-item"><span>📞</span><a href="/emergency">Save Emergency Numbers</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card">
+        <div class="card-head">🏆 Leaderboard</div>
+        <div style="overflow-x:auto">
+            <table class="lb-table">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Name</th><th>Badge</th><th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in leaderboard %}
+                    <tr {% if u.id==user.id %}class="me"{% endif %}>
+                        <td>
+                            {% if loop.index==1 %}<span class="rank-icon">🥇</span>
+                            {% elif loop.index==2 %}<span class="rank-icon">🥈</span>
+                            {% elif loop.index==3 %}<span class="rank-icon">🥉</span>
+                            {% else %}{{ loop.index }}{% endif %}
+                        </td>
+                        <td>
+                            {{ u.full_name }}
+                            {% if u.id==user.id %}<span class="tag tag-saffron" style="margin-left:6px">You</span>{% endif %}
+                        </td>
+                        <td>{{ badge_icons.get(u.badge_level,'🌱') }} {{ u.badge_level }}</td>
+                        <td style="font-weight:700;color:var(--saffron)">{{ u.points }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="grid g2" style="margin-bottom:24px">
+    <div class="card">
+        <div class="card-head">📝 Recent Quizzes</div>
+        <div class="card-body" style="padding:0 20px">
+            {% if recent_quizzes %}
+            {% for q in recent_quizzes %}
+            <div class="act-row">
+                <div class="act-icon">{% if q.disaster_type=='earthquake' %}🌍{% elif q.disaster_type=='flood' %}🌊{% elif q.disaster_type=='fire' %}🔥{% elif q.disaster_type=='cyclone' %}🌀{% else %}📋{% endif %}</div>
+                <div><div class="act-title">{{ q.disaster_type.title() }} Quiz</div><div class="act-sub">{{ q.score }}/{{ q.total_questions }} correct</div></div>
+                <div class="act-pts">+{{ q.points_earned }} pts</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">
+                No quizzes yet.<br><a href="/quiz" class="btn btn-saffron btn-sm" style="margin-top:12px">Take First Quiz</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head">⚡ Recent Drills</div>
+        <div class="card-body" style="padding:0 20px">
+            {% if recent_drills %}
+            {% for d in recent_drills %}
+            <div class="act-row">
+                <div class="act-icon">{% if d.drill_type=='earthquake' %}🌍{% elif d.drill_type=='flood' %}🌊{% elif d.drill_type=='fire' %}🔥{% else %}⚡{% endif %}</div>
+                <div>
+                    <div class="act-title">{{ d.drill_type.title() }} Drill</div>
+                    <div class="act-sub">
+                        {% if d.outcome=='survived' %}<span style="color:var(--green)">✅ Survived</span>
+                        {% elif d.outcome=='injured' %}<span style="color:var(--amber)">⚠️ Injured</span>
+                        {% else %}<span style="color:var(--red)">❌ Failed</span>{% endif %}
+                    </div>
+                </div>
+                <div class="act-pts">+{{ d.points_earned }} pts</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">
+                No drills yet.<br><a href="/drills" class="btn btn-saffron btn-sm" style="margin-top:12px">Start First Drill</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if admin_stats %}
+<div class="sec-title"><div class="sec-title-line"></div><h2>Admin Overview — {{ user.school }}</h2></div>
+<div class="card" style="margin-bottom:24px">
+    <div class="card-body">
+        <div class="admin-stat-row">
+            <div class="admin-stat"><div class="n" style="color:var(--navy)">{{ admin_stats.total_users }}</div><div class="l">Total Users</div></div>
+            <div class="admin-stat"><div class="n" style="color:var(--green)">{{ admin_stats.total_quizzes }}</div><div class="l">Quizzes Taken</div></div>
+            <div class="admin-stat"><div class="n" style="color:var(--red)">{{ admin_stats.total_drills }}</div><div class="l">Drills Done</div></div>
+            <div class="admin-stat"><div class="n" style="color:var(--saffron)">{{ admin_stats.avg_points }}</div><div class="l">Avg Points</div></div>
+        </div>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:12px">Drill Participation</div>
+        {% for dtype,count in admin_stats.drill_stats.items() %}
+        <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px">
+                <span style="font-weight:600">{% if dtype=='earthquake' %}🌍{% elif dtype=='flood' %}🌊{% else %}🔥{% endif %} {{ dtype.title() }}</span>
+                <span style="color:var(--text-muted)">{{ count }} participants</span>
+            </div>
+            <div class="progress"><div class="progress-bar" style="width:{{ [count*10,100]|min }}%"></div></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

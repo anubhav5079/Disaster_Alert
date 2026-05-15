@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}{{ disaster_type.title() }} Quiz — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.quiz-layout { display:grid; grid-template-columns:1fr 220px; gap:20px; align-items:start; }
+.quiz-top {
+    background:var(--navy); border-radius:var(--r-xl); padding:20px 24px;
+    margin-bottom:20px; color:#fff; display:flex; align-items:center; gap:16px;
+    border-left:5px solid {{ color }};
+}
+.quiz-top .q-icon { font-size:2.2rem; flex-shrink:0; }
+.quiz-top h2 { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; }
+.quiz-top .q-sub { font-size:11px; color:rgba(255,255,255,0.55); margin-top:2px; }
+.quiz-top .prog-info { display:flex; justify-content:space-between; font-size:11px; color:rgba(255,255,255,0.60); margin-top:8px; margin-bottom:4px; }
+
+.q-card { background:#fff; border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-sm); overflow:hidden; display:none; }
+.q-card.active { display:block; animation:fadeUp 0.3s ease; }
+.q-card-head { background:var(--navy); color:#fff; padding:10px 20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; display:flex; justify-content:space-between; }
+.q-card-body { padding:24px; }
+.q-text { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:20px; line-height:1.45; }
+
+.opt-btn {
+    width:100%; text-align:left; padding:11px 16px;
+    border:1.5px solid var(--border-strong); border-radius:var(--r-md);
+    background:#fff; cursor:pointer; font-size:13px; margin-bottom:9px;
+    transition:all 0.15s; display:flex; align-items:center; gap:11px;
+    font-family:'Inter',sans-serif; color:var(--text-primary);
+}
+.opt-btn:hover:not(:disabled) { border-color:var(--saffron); background:var(--saffron-glow); }
+.opt-btn.correct { border-color:var(--green); background:var(--green-soft); color:#0A5030; font-weight:600; }
+.opt-btn.wrong   { border-color:var(--red);   background:var(--red-soft);   color:#7A1A14; }
+.opt-btn:disabled { cursor:default; }
+.opt-letter { width:26px; height:26px; border-radius:var(--r-sm); background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; color:var(--text-secondary); }
+
+.exp-box { background:rgba(30,111,217,0.06); border-left:3px solid var(--blue-accent); border-radius:0 var(--r-md) var(--r-md) 0; padding:11px 14px; margin-top:14px; font-size:12px; line-height:1.7; color:var(--navy); display:none; }
+.exp-box.show { display:block; animation:fadeUp 0.3s ease; }
+.q-card-foot { padding:14px 24px; background:var(--surface); border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+
+/* Sidebar */
+.q-nav { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+.q-nav-btn { aspect-ratio:1; border:1.5px solid var(--border-strong); border-radius:var(--r-sm); background:#fff; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-muted); transition:all 0.15s; }
+.q-nav-btn.cur { border-color:var(--saffron); color:var(--saffron); }
+.q-nav-btn.ok  { background:var(--green); border-color:var(--green); color:#fff; }
+.q-nav-btn.bad { background:var(--red);   border-color:var(--red);   color:#fff; }
+
+/* Results */
+.res-card { background:#fff; border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--shadow-lg); display:none; overflow:hidden; }
+.res-card.show { display:block; animation:fadeUp 0.4s ease; }
+.res-head { background:var(--navy); padding:28px; text-align:center; }
+.res-head .score-big { font-family:'Space Grotesk',sans-serif; font-size:3.5rem; font-weight:900; color:var(--saffron); line-height:1; }
+.res-head .res-title { font-size:16px; font-weight:700; color:#fff; margin-top:6px; }
+.res-body { padding:24px; }
+.res-item { border:1px solid var(--border); border-radius:var(--r-md); padding:14px; margin-bottom:10px; }
+.res-item.ok  { border-color:var(--green); background:var(--green-soft); }
+.res-item.bad { border-color:var(--red);   background:var(--red-soft); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="quiz-top">
+    <div class="q-icon">{% if disaster_type=='earthquake' %}🌍{% elif disaster_type=='flood' %}🌊{% elif disaster_type=='fire' %}🔥{% elif disaster_type=='cyclone' %}🌀{% else %}📋{% endif %}</div>
+    <div style="flex:1">
+        <h2>{{ disaster_type.title() }} Safety Quiz</h2>
+        <div class="q-sub">{{ questions|length }} Questions · NDMA Aligned · 20 pts per correct answer</div>
+        <div class="prog-info">
+            <span id="q-ctr">Question 1 of {{ questions|length }}</span>
+            <span id="s-ctr">Score: 0 / 0</span>
+        </div>
+        <div class="progress" style="height:4px"><div class="progress-bar" id="qprog" style="width:0%"></div></div>
+    </div>
+</div>
+
+<div class="quiz-layout">
+    <div>
+        {% for q in questions %}
+        <div class="q-card {% if loop.first %}active{% endif %}" id="q-{{ loop.index0 }}" data-index="{{ loop.index0 }}">
+            <div class="q-card-head">
+                <span>Question {{ loop.index }} / {{ questions|length }}</span>
+                <span style="color:var(--saffron-light)">{{ disaster_type.title() }}</span>
+            </div>
+            <div class="q-card-body">
+                <div class="q-text">{{ q.question }}</div>
+                <div class="opts" data-correct="{{ q.correct }}" data-qid="{{ q.id }}">
+                    {% for opt in q.options %}
+                    <button class="opt-btn" data-idx="{{ loop.index0 }}" onclick="pick(this,{{ loop.index0 }},{{ q.correct }})">
+                        <span class="opt-letter">{{ ['A','B','C','D'][loop.index0] }}</span>{{ opt }}
+                    </button>
+                    {% endfor %}
+                </div>
+                <div class="exp-box" id="exp-{{ loop.index0 }}">💡 <strong>Explanation:</strong> {{ q.explanation }}</div>
+            </div>
+            <div class="q-card-foot">
+                <a href="/quiz" style="font-size:12px;color:var(--text-muted);text-decoration:none">‹ Back</a>
+                <button class="btn btn-saffron btn-sm" id="nb-{{ loop.index0 }}" onclick="next({{ loop.index0 }},{{ questions|length }})" disabled style="display:none">
+                    {% if loop.last %}View Results →{% else %}Next →{% endif %}
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="res-card" id="res-card">
+            <div class="res-head">
+                <div id="res-emoji" style="font-size:2.5rem;margin-bottom:6px">🎉</div>
+                <div class="score-big" id="final-score">0/0</div>
+                <div class="res-title" id="res-title">Quiz Complete!</div>
+            </div>
+            <div class="res-body">
+                <div id="res-msg" style="font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:8px"></div>
+                <div id="pts-earned" style="font-size:18px;font-weight:800;color:var(--green);text-align:center;margin-bottom:4px"></div>
+                <div id="badge-earned" style="font-size:13px;text-align:center;margin-bottom:20px"></div>
+                <div id="res-detail" style="margin-bottom:20px"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                    <a href="/quiz/{{ disaster_type }}" class="btn btn-outline btn-sm">🔄 Retry</a>
+                    <a href="/quiz" class="btn btn-primary btn-sm">📚 More Quizzes</a>
+                    <a href="/dashboard" class="btn btn-success btn-sm">📊 Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card" style="margin-bottom:12px">
+            <div class="card-head">Navigator</div>
+            <div class="card-body">
+                <div class="q-nav" id="q-nav">
+                    {% for q in questions %}
+                    <div class="q-nav-btn {% if loop.first %}cur{% endif %}" id="nav-{{ loop.index0 }}">{{ loop.index }}</div>
+                    {% endfor %}
+                </div>
+                <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:2">
+                    <div style="display:flex;align-items:center;gap:6px"><div style="width:11px;height:11px;background:var(--green);border-radius:2px"></div>Correct</div>
+                    <div style="display:flex;align-items:center;gap:6px"><div style="width:11px;height:11px;background:var(--red);border-radius:2px"></div>Incorrect</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-head">Quick Ref</div>
+            <div class="card-body" style="font-size:12px;color:var(--text-muted);line-height:2">
+                📞 <strong style="color:var(--red)">112</strong> Emergency<br>
+                🏛 <strong style="color:var(--navy)">1078</strong> NDMA<br>
+                🔥 <strong style="color:var(--red)">101</strong> Fire<br>
+                🚑 <strong style="color:var(--green)">102</strong> Ambulance<br><br>
+                ✅ Correct = <strong>20 pts</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const QS={{ questions|tojson }}, DT="{{ disaster_type }}";
+let ans={},score=0;
+function pick(btn,sel,cor){
+    const c=btn.closest('.opts'),qi=parseInt(btn.closest('.q-card').dataset.index),qid=c.dataset.qid;
+    c.querySelectorAll('.opt-btn').forEach((b,i)=>{b.disabled=true;if(i===cor)b.classList.add('correct');else if(b===btn&&sel!==cor)b.classList.add('wrong');});
+    ans[qid]=sel;if(sel===cor)score++;
+    document.getElementById('exp-'+qi).classList.add('show');
+    const nb=document.getElementById('nb-'+qi);nb.style.display='flex';nb.disabled=false;
+    const done=Object.keys(ans).length;
+    document.getElementById('s-ctr').textContent='Score: '+score+' / '+done;
+    document.getElementById('qprog').style.width=(done/QS.length*100)+'%';
+    const nav=document.getElementById('nav-'+qi);nav.classList.remove('cur');nav.classList.add(sel===cor?'ok':'bad');
+    if(qi+1<QS.length)document.getElementById('nav-'+(qi+1)).classList.add('cur');
+}
+function next(ci,tot){if(ci+1>=tot){submit();return;}document.getElementById('q-'+ci).classList.remove('active');document.getElementById('q-'+(ci+1)).classList.add('active');document.getElementById('q-ctr').textContent='Question '+(ci+2)+' of '+tot;}
+async function submit(){
+    const r=await fetch('/quiz/'+DT+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:ans})});
+    const d=await r.json();
+    document.querySelectorAll('.q-card').forEach(c=>c.style.display='none');
+    document.getElementById('res-card').classList.add('show');
+    const pct=Math.round(d.score/d.total*100);
+    document.getElementById('final-score').textContent=d.score+'/'+d.total;
+    document.getElementById('pts-earned').textContent='+'+d.points_earned+' points earned!';
+    document.getElementById('badge-earned').textContent=d.badge_icon+' Badge: '+d.badge+' · Total: '+d.total_points+' pts';
+    if(pct===100){document.getElementById('res-emoji').textContent='🏆';document.getElementById('res-title').textContent='Perfect Score!';}
+    else if(pct>=60){document.getElementById('res-emoji').textContent='✅';document.getElementById('res-title').textContent='Good Job!';}
+    else{document.getElementById('res-emoji').textContent='📚';document.getElementById('res-title').textContent='Keep Learning!';}
+    document.getElementById('res-msg').textContent=pct===100?'Outstanding! You are a disaster safety expert.':pct>=60?'Solid knowledge. Review the explanations below.':'Study the explanations and try again!';
+    let html='<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:12px">Question Review</div>';
+    d.results.forEach((r,i)=>{html+=`<div class="res-item ${r.is_correct?'ok':'bad'}"><div style="font-weight:700;font-size:13px;margin-bottom:4px">${r.is_correct?'✅':'❌'} Q${i+1}: ${r.question}</div><div style="font-size:12px;color:#555">Your answer: <strong>${r.options[r.user_answer]||'—'}</strong>${!r.is_correct?`<br>Correct: <strong style="color:var(--green)">${r.options[r.correct_answer]}</strong>`:''}</div><div style="font-size:12px;margin-top:4px">💡 ${r.explanation}</div></div>`;});
+    document.getElementById('res-detail').innerHTML=html;
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+{% endblock %}
