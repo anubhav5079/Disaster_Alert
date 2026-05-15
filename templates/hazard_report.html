@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Hazard Reporting — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.hazard-hero {
+    background: linear-gradient(135deg, var(--amber) 0%, #d97706 100%);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    color: #fff;
+    margin-bottom: 24px;
+}
+.hazard-hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.hazard-hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+}
+
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-md);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--saffron);
+}
+
+.hazard-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+}
+.hazard-type-btn {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--r-md);
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 600;
+}
+.hazard-type-btn:hover {
+    border-color: var(--saffron);
+}
+.hazard-type-btn.selected {
+    border-color: var(--saffron);
+    background: var(--saffron-glow);
+    color: var(--saffron);
+}
+
+.reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.report-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px;
+    border-left: 4px solid;
+}
+.report-card.priority-critical { border-left-color: var(--red); }
+.report-card.priority-high { border-left-color: var(--amber); }
+.report-card.priority-medium { border-left-color: var(--blue-accent); }
+.report-card.priority-low { border-left-color: var(--green); }
+
+.report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.report-type {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+.report-status {
+    padding: 4px 10px;
+    border-radius: var(--r-full);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.status-reported { background: var(--amber-soft); color: var(--amber); }
+.status-acknowledged { background: var(--blue-soft); color: var(--blue-accent); }
+.status-resolved { background: var(--green-soft); color: var(--green); }
+
+.report-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+.report-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="hazard-hero">
+    <h1>⚠️ Hazard Reporting</h1>
+    <p>Report safety hazards to help keep your school safe for everyone</p>
+</div>
+
+<div class="grid g2" style="margin-bottom: 24px;">
+    <div class="card">
+        <div class="card-head">📝 Report a Hazard</div>
+        <div class="card-body">
+            <div class="report-form">
+                <div class="form-group">
+                    <label>Hazard Type</label>
+                    <div class="hazard-types">
+                        <button class="hazard-type-btn" onclick="selectHazardType('broken_light', this)">
+                            💡 Broken Light
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('blocked_exit', this)">
+                            🚪 Blocked Exit
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('damaged_equipment', this)">
+                            🔧 Damaged Equipment
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('fire_hazard', this)">
+                            🔥 Fire Hazard
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('electrical', this)">
+                            ⚡ Electrical Issue
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('structural', this)">
+                            🏗️ Structural Damage
+                        </button>
+                        <button class="hazard-type-btn" onclick="selectHazardType('other', this)">
+                            ⚠️ Other
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3" placeholder="Describe the hazard in detail..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" placeholder="e.g., 2nd Floor, Room 204, Near Main Entrance">
+                </div>
+
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="priority">
+                        <option value="low">Low - Can wait</option>
+                        <option value="medium" selected>Medium - Should be addressed soon</option>
+                        <option value="high">High - Needs immediate attention</option>
+                        <option value="critical">Critical - Immediate danger</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="submitReport()" id="submit-btn">
+                    Submit Hazard Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">💡 Reporting Tips</div>
+        <div class="card-body">
+            <ul style="font-size: 13px; line-height: 2; color: var(--text-secondary); padding-left: 20px;">
+                <li>Be specific about the location</li>
+                <li>Describe what you see clearly</li>
+                <li>Mark as critical if there's immediate danger</li>
+                <li>Include any relevant details (time, conditions, etc.)</li>
+                <li>For emergencies, call 112 immediately</li>
+            </ul>
+            <div class="alert alert-warning" style="margin-top: 14px; font-size: 12px;">
+                <strong>⚠️ Emergency?</strong> If someone is in immediate danger, call <strong>112</strong> first, then report here.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sec-title">
+    <div class="sec-title-line"></div>
+    <h2>Recent Reports</h2>
+</div>
+
+{% if reports %}
+<div class="reports-list">
+    {% for report in reports %}
+    <div class="report-card priority-{{ report.priority }}">
+        <div class="report-header">
+            <div class="report-type">
+                {% if report.hazard_type == 'broken_light' %}💡{% elif report.hazard_type == 'blocked_exit' %}🚪{% elif report.hazard_type == 'damaged_equipment' %}🔧{% elif report.hazard_type == 'fire_hazard' %}🔥{% elif report.hazard_type == 'electrical' %}⚡{% elif report.hazard_type == 'structural' %}🏗️{% else %}⚠️{% endif %}
+                {{ report.hazard_type.replace('_', ' ').title() }}
+            </div>
+            <span class="report-status status-{{ report.status }}">{{ report.status }}</span>
+        </div>
+        <div class="report-desc">{{ report.description }}</div>
+        <div class="report-meta">
+            <span>📍 {{ report.location }}</span>
+            <span>•</span>
+            <span>{{ report.reported_at.strftime('%b %d, %Y') }}</span>
+            <span>•</span>
+            <span style="text-transform: uppercase; font-weight: 600;">{{ report.priority }} Priority</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body" style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 3rem; margin-bottom: 16px;">⚠️</div>
+        <h3 style="font-size: 18px; margin-bottom: 8px;">No Reports Yet</h3>
+        <p style="font-size: 13px; color: var(--text-muted);">
+            Be the first to report a safety hazard and help keep your school safe.
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+let selectedHazardType = null;
+
+function selectHazardType(type, btn) {
+    // Deselect all buttons
+    document.querySelectorAll('.hazard-type-btn').forEach(b => b.classList.remove('selected'));
+    
+    // Select this button
+    btn.classList.add('selected');
+    selectedHazardType = type;
+}
+
+async function submitReport() {
+    if (!selectedHazardType) {
+        alert('Please select a hazard type');
+        return;
+    }
+
+    const description = document.getElementById('description').value.trim();
+    if (!description) {
+        alert('Please provide a description');
+        return;
+    }
+
+    const location = document.getElementById('location').value.trim();
+    if (!location) {
+        alert('Please specify the location');
+        return;
+    }
+
+    const priority = document.getElementById('priority').value;
+    const submitBtn = document.getElementById('submit-btn');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+        const response = await fetch('/hazard-report/submit', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                hazard_type: selectedHazardType,
+                description: description,
+                location: location,
+                priority: priority
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Hazard report submitted successfully!');
+            // Reset form
+            document.getElementById('description').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('priority').value = 'medium';
+            document.querySelectorAll('.hazard-type-btn').forEach(b => b.classList.remove('selected'));
+            selectedHazardType = null;
+            
+            // Reload page to show new report
+            window.location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        alert('Connection error. Please try again.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Hazard Report';
+    }
+}
+</script>
+{% endblock %}

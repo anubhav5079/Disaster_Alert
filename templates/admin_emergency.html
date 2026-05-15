@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Emergency Management — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.admin-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    color: #fff;
+    margin-bottom: 24px;
+}
+.admin-hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.admin-hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+}
+
+.create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-md);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--saffron);
+}
+
+.emergency-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.emergency-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 18px;
+}
+.emergency-card.active {
+    border-color: var(--red);
+    background: #fff5f5;
+}
+.emergency-card.ended {
+    opacity: 0.6;
+    border-color: var(--border);
+}
+.emergency-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.emergency-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+.severity-badge {
+    padding: 4px 12px;
+    border-radius: var(--r-full);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.severity-critical { background: var(--red); color: #fff; }
+.severity-high { background: var(--amber); color: #fff; }
+.severity-medium { background: var(--blue-accent); color: #fff; }
+.severity-low { background: var(--green); color: #fff; }
+
+.emergency-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-hero">
+    <h1>🚨 Emergency Management</h1>
+    <p>Create and manage emergency events for {{ user.school }}</p>
+</div>
+
+<div class="grid g2" style="margin-bottom: 24px;">
+    <div class="card">
+        <div class="card-head">➕ Create Emergency Event</div>
+        <div class="card-body">
+            <div class="create-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Event Type</label>
+                        <select id="event-type">
+                            <option value="earthquake">🌍 Earthquake</option>
+                            <option value="fire">🔥 Fire</option>
+                            <option value="flood">🌊 Flood</option>
+                            <option value="cyclone">🌀 Cyclone</option>
+                            <option value="drill">⚡ Emergency Drill</option>
+                            <option value="other">⚠️ Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Severity</label>
+                        <select id="severity">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3" placeholder="Describe the emergency situation..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="createEmergency()" id="create-btn">
+                    🚨 Create Emergency Event
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">💡 Quick Actions</div>
+        <div class="card-body">
+            <p style="font-size: 13px; line-height: 1.7; margin-bottom: 14px;">
+                <strong>Creating an emergency event will:</strong>
+            </p>
+            <ul style="font-size: 13px; line-height: 2; color: var(--text-secondary); padding-left: 20px;">
+                <li>Notify all students and staff</li>
+                <li>Enable safety check-in system</li>
+                <li>Activate live roster tracking</li>
+                <li>Log the event for records</li>
+            </ul>
+            <div class="alert alert-warning" style="margin-top: 14px; font-size: 12px;">
+                <strong>⚠️ Important:</strong> Only create real emergencies or scheduled drills. False alarms can cause panic.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sec-title">
+    <div class="sec-title-line"></div>
+    <h2>Emergency Events</h2>
+</div>
+
+<div class="emergency-list" id="emergency-list">
+    <p style="text-align: center; color: var(--text-muted); padding: 40px;">Loading events...</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function createEmergency() {
+    const eventType = document.getElementById('event-type').value;
+    const severity = document.getElementById('severity').value;
+    const description = document.getElementById('description').value.trim();
+
+    if (!description) {
+        alert('Please provide a description');
+        return;
+    }
+
+    const createBtn = document.getElementById('create-btn');
+    createBtn.disabled = true;
+    createBtn.textContent = 'Creating...';
+
+    try {
+        const response = await fetch('/admin/emergency/create', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                event_type: eventType,
+                severity: severity,
+                description: description
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Emergency event created successfully!');
+            document.getElementById('description').value = '';
+            loadEmergencies();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        alert('Connection error. Please try again.');
+    } finally {
+        createBtn.disabled = false;
+        createBtn.textContent = '🚨 Create Emergency Event';
+    }
+}
+
+async function endEmergency(emergencyId) {
+    if (!confirm('Are you sure you want to end this emergency?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/admin/emergency/${emergencyId}/end`, {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Emergency ended successfully');
+            loadEmergencies();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        alert('Connection error. Please try again.');
+    }
+}
+
+async function loadEmergencies() {
+    try {
+        const response = await fetch('/admin/emergency/list');
+        const data = await response.json();
+
+        const container = document.getElementById('emergency-list');
+        
+        if (data.emergencies.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">No emergency events found</p>';
+            return;
+        }
+
+        container.innerHTML = data.emergencies.map(event => {
+            const statusClass = event.is_active ? 'active' : 'ended';
+            const statusText = event.is_active ? '🔴 Active' : '✓ Ended';
+            const icon = event.event_type === 'earthquake' ? '🌍' :
+                        event.event_type === 'fire' ? '🔥' :
+                        event.event_type === 'flood' ? '🌊' :
+                        event.event_type === 'cyclone' ? '🌀' :
+                        event.event_type === 'drill' ? '⚡' : '⚠️';
+
+            return `
+                <div class="emergency-card ${statusClass}">
+                    <div class="emergency-header">
+                        <div class="emergency-title">
+                            ${icon} ${event.event_type.charAt(0).toUpperCase() + event.event_type.slice(1)} Emergency
+                        </div>
+                        <span class="severity-badge severity-${event.severity}">${event.severity}</span>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">
+                        ${event.description}
+                    </p>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                        <div>Started: ${new Date(event.started_at).toLocaleString()}</div>
+                        ${event.ended_at ? `<div>Ended: ${new Date(event.ended_at).toLocaleString()}</div>` : ''}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted);">
+                        <span>📊 ${event.checkin_count} check-ins</span>
+                        <span>•</span>
+                        <span>${statusText}</span>
+                    </div>
+                    ${event.is_active ? `
+                        <div class="emergency-actions">
+                            <a href="/safety-checkin" class="btn btn-outline btn-sm">View Roster</a>
+                            <button class="btn btn-outline btn-sm" onclick="endEmergency(${event.id})">End Emergency</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+    } catch (error) {
+        console.error('Error loading emergencies:', error);
+    }
+}
+
+// Load on page load
+window.addEventListener('load', loadEmergencies);
+</script>
+{% endblock %}

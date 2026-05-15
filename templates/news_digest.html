@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Gemini Newspaper — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.digest-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    color: #fff;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+.digest-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(255,107,0,0.15) 0%, transparent 60%);
+}
+.digest-hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    position: relative;
+}
+.digest-hero .date {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    position: relative;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+.news-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 18px;
+    transition: all 0.2s;
+    border-left: 4px solid var(--saffron);
+}
+.news-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+.news-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+.news-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+.news-source {
+    font-weight: 600;
+    color: var(--saffron);
+}
+.news-summary {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+.news-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    text-decoration: none;
+}
+.news-link:hover {
+    color: var(--saffron);
+}
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="digest-hero">
+    <h1>📰 Gemini Newspaper</h1>
+    <div class="date">Daily Climate & Disaster News Digest · {{ digest_date }}</div>
+</div>
+
+<div class="card" style="margin-bottom: 20px;">
+    <div class="card-body">
+        <p style="font-size: 13px; line-height: 1.7; color: var(--text-secondary);">
+            <strong>Stay informed with real-time disaster and climate news from across India.</strong><br>
+            This personalized digest brings you the latest updates on weather warnings, disaster preparedness, 
+            and regional climate events to help you stay safe and prepared.
+        </p>
+    </div>
+</div>
+
+{% if news_items %}
+<div class="news-grid">
+    {% for item in news_items %}
+    <div class="news-card">
+        <div class="news-title">{{ item.title }}</div>
+        <div class="news-meta">
+            <span class="news-source">{{ item.source }}</span>
+            <span>•</span>
+            <span>{{ item.published }}</span>
+        </div>
+        {% if item.summary %}
+        <div class="news-summary">{{ item.summary }}...</div>
+        {% endif %}
+        <a href="{{ item.link }}" target="_blank" class="news-link">
+            Read full article →
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div style="font-size: 3rem; margin-bottom: 16px;">📰</div>
+    <h3 style="font-size: 18px; margin-bottom: 8px;">No news available</h3>
+    <p style="font-size: 13px;">Check back later for the latest disaster and climate updates.</p>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-head">💡 Stay Prepared</div>
+    <div class="card-body">
+        <p style="font-size: 13px; line-height: 1.7;">
+            Reading news is just the first step. Make sure you're prepared by:
+        </p>
+        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            <a href="/quiz" class="btn btn-outline btn-sm">📝 Take a Quiz</a>
+            <a href="/drills" class="btn btn-outline btn-sm">⚡ Practice Drills</a>
+            <a href="/alerts" class="btn btn-outline btn-sm">📍 Check Regional Alerts</a>
+            <a href="/chatbot" class="btn btn-saffron btn-sm">✦ Ask AI Assistant</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

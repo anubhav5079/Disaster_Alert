@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% block title %}Safety Check-In — SafeSchool AI{% endblock %}
+{% block extra_styles %}
+<style>
+.checkin-hero {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    color: #fff;
+    margin-bottom: 24px;
+    text-align: center;
+}
+.checkin-hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.checkin-hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+}
+
+.emergency-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.emergency-card.active {
+    border-color: var(--red);
+    background: #fff5f5;
+}
+.emergency-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.emergency-type {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+.severity-badge {
+    padding: 4px 12px;
+    border-radius: var(--r-full);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.severity-critical { background: var(--red); color: #fff; }
+.severity-high { background: var(--amber); color: #fff; }
+.severity-medium { background: var(--blue-accent); color: #fff; }
+.severity-low { background: var(--green); color: #fff; }
+
+.checkin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+.status-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.status-btn {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--r-md);
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 600;
+}
+.status-btn:hover {
+    border-color: var(--saffron);
+}
+.status-btn.selected {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: var(--green);
+}
+.status-btn.need-help.selected {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.roster-view {
+    margin-top: 24px;
+}
+.roster-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.stat-box-small {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px;
+    text-align: center;
+}
+.stat-box-small .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+.stat-box-small .lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.roster-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+}
+.roster-item.safe {
+    border-left: 4px solid var(--green);
+    background: var(--green-soft);
+}
+.roster-item.need-help {
+    border-left: 4px solid var(--red);
+    background: var(--red-soft);
+}
+.roster-item.not-checked-in {
+    border-left: 4px solid var(--border-strong);
+}
+.roster-status-icon {
+    font-size: 1.5rem;
+}
+.roster-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+}
+.roster-role {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="checkin-hero">
+    <h1>✅ Safety Check-In</h1>
+    <p>Let your school know you're safe during an emergency</p>
+</div>
+
+{% if active_emergencies %}
+    {% for emergency in active_emergencies %}
+    <div class="emergency-card active">
+        <div class="emergency-header">
+            <div class="emergency-type">
+                {% if emergency.event_type == 'earthquake' %}🌍{% elif emergency.event_type == 'fire' %}🔥{% elif emergency.event_type == 'flood' %}🌊{% else %}⚠️{% endif %}
+                {{ emergency.event_type.title() }} Emergency
+            </div>
+            <span class="severity-badge severity-{{ emergency.severity }}">{{ emergency.severity }}</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+            {{ emergency.description }}
+        </p>
+        <p style="font-size: 12px; color: var(--text-muted);">
+            Started: {{ emergency.started_at.strftime('%B %d, %Y at %I:%M %p') }}
+        </p>
+
+        <div class="checkin-form">
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-primary);">Your Status:</label>
+            <div class="status-options">
+                <button class="status-btn" onclick="selectStatus({{ emergency.id }}, 'safe', this)">
+                    ✅ I'm Safe
+                </button>
+                <button class="status-btn" onclick="selectStatus({{ emergency.id }}, 'injured', this)">
+                    🤕 Injured
+                </button>
+                <button class="status-btn need-help" onclick="selectStatus({{ emergency.id }}, 'need_help', this)">
+                    🆘 Need Help
+                </button>
+            </div>
+            <input type="text" id="location-{{ emergency.id }}" placeholder="Your current location (optional)" 
+                   style="padding: 10px; border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px;">
+            <textarea id="message-{{ emergency.id }}" placeholder="Additional message (optional)" rows="2"
+                      style="padding: 10px; border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; resize: vertical;"></textarea>
+            <button class="btn btn-primary" onclick="submitCheckin({{ emergency.id }})" id="submit-{{ emergency.id }}">
+                Submit Check-In
+            </button>
+        </div>
+
+        {% if user.role in ['teacher', 'admin'] %}
+        <div class="roster-view" id="roster-{{ emergency.id }}">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <h3 style="font-size: 16px; font-weight: 700;">Live Roster</h3>
+                <button class="btn btn-outline btn-sm" onclick="loadRoster({{ emergency.id }})">🔄 Refresh</button>
+            </div>
+            <div class="roster-stats" id="stats-{{ emergency.id }}">
+                <div class="stat-box-small">
+                    <div class="num" style="color: var(--navy);">-</div>
+                    <div class="lbl">Total</div>
+                </div>
+                <div class="stat-box-small">
+                    <div class="num" style="color: var(--green);">-</div>
+                    <div class="lbl">Safe</div>
+                </div>
+                <div class="stat-box-small">
+                    <div class="num" style="color: var(--red);">-</div>
+                    <div class="lbl">Need Help</div>
+                </div>
+                <div class="stat-box-small">
+                    <div class="num" style="color: var(--text-muted);">-</div>
+                    <div class="lbl">Not Checked In</div>
+                </div>
+            </div>
+            <div class="roster-list" id="list-{{ emergency.id }}">
+                <p style="text-align: center; color: var(--text-muted); padding: 20px;">Loading roster...</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card">
+    <div class="card-body" style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 3rem; margin-bottom: 16px;">✅</div>
+        <h3 style="font-size: 18px; margin-bottom: 8px;">No Active Emergencies</h3>
+        <p style="font-size: 13px; color: var(--text-muted);">
+            There are currently no active emergencies at {{ user.school }}.<br>
+            Stay prepared and practice your drills regularly.
+        </p>
+        <div style="margin-top: 20px;">
+            <a href="/drills" class="btn btn-saffron">⚡ Practice Drills</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+let selectedStatus = {};
+
+function selectStatus(emergencyId, status, btn) {
+    // Deselect all buttons for this emergency
+    const container = btn.parentElement;
+    container.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
+    
+    // Select this button
+    btn.classList.add('selected');
+    selectedStatus[emergencyId] = status;
+}
+
+async function submitCheckin(emergencyId) {
+    const status = selectedStatus[emergencyId];
+    if (!status) {
+        alert('Please select your status');
+        return;
+    }
+
+    const location = document.getElementById(`location-${emergencyId}`).value;
+    const message = document.getElementById(`message-${emergencyId}`).value;
+    const submitBtn = document.getElementById(`submit-${emergencyId}`);
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+        const response = await fetch('/safety-checkin/submit', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                emergency_id: emergencyId,
+                status: status,
+                location: location,
+                message: message
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Check-in recorded successfully!');
+            submitBtn.textContent = '✓ Checked In';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-outline');
+            
+            // Reload roster if teacher/admin
+            if (document.getElementById(`roster-${emergencyId}`)) {
+                loadRoster(emergencyId);
+            }
+        } else {
+            alert('Error: ' + data.message);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Check-In';
+        }
+    } catch (error) {
+        alert('Connection error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Check-In';
+    }
+}
+
+async function loadRoster(emergencyId) {
+    try {
+        const response = await fetch(`/safety-checkin/roster/${emergencyId}`);
+        const data = await response.json();
+
+        // Update stats
+        const stats = data.stats;
+        const statsContainer = document.getElementById(`stats-${emergencyId}`);
+        statsContainer.innerHTML = `
+            <div class="stat-box-small">
+                <div class="num" style="color: var(--navy);">${stats.total}</div>
+                <div class="lbl">Total</div>
+            </div>
+            <div class="stat-box-small">
+                <div class="num" style="color: var(--green);">${stats.safe}</div>
+                <div class="lbl">Safe</div>
+            </div>
+            <div class="stat-box-small">
+                <div class="num" style="color: var(--red);">${stats.need_help}</div>
+                <div class="lbl">Need Help</div>
+            </div>
+            <div class="stat-box-small">
+                <div class="num" style="color: var(--text-muted);">${stats.total - stats.checked_in}</div>
+                <div class="lbl">Not Checked In</div>
+            </div>
+        `;
+
+        // Update roster list
+        const listContainer = document.getElementById(`list-${emergencyId}`);
+        if (data.roster.length === 0) {
+            listContainer.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">No users found</p>';
+            return;
+        }
+
+        listContainer.innerHTML = data.roster.map(person => {
+            const statusClass = person.status === 'safe' ? 'safe' : 
+                               person.status === 'need_help' ? 'need-help' : 
+                               'not-checked-in';
+            const statusIcon = person.status === 'safe' ? '✅' :
+                              person.status === 'need_help' ? '🆘' :
+                              person.status === 'injured' ? '🤕' : '⏳';
+            
+            return `
+                <div class="roster-item ${statusClass}">
+                    <div class="roster-status-icon">${statusIcon}</div>
+                    <div style="flex: 1;">
+                        <div class="roster-name">${person.name}</div>
+                        <div class="roster-role">${person.role}</div>
+                    </div>
+                    ${person.location ? `<div style="font-size: 11px; color: var(--text-muted);">📍 ${person.location}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+
+    } catch (error) {
+        console.error('Error loading roster:', error);
+    }
+}
+
+// Auto-load roster for teachers/admins
+window.addEventListener('load', () => {
+    {% if user.role in ['teacher', 'admin'] %}
+    {% for emergency in active_emergencies %}
+    loadRoster({{ emergency.id }});
+    // Auto-refresh every 30 seconds
+    setInterval(() => loadRoster({{ emergency.id }}), 30000);
+    {% endfor %}
+    {% endif %}
+});
+</script>
+{% endblock %}

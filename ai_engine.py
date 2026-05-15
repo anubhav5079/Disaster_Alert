@@ -1,16 +1,17 @@
 """
 Gemini AI Engine for SafeSchool AI
-Uses the new google-genai SDK
+Uses the new google-genai SDK with web search capability
 """
 import os
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
+import asyncio
 
 load_dotenv()
 
 API_KEY = os.getenv("LLM_API_KEY")
-MODEL_NAME = os.getenv("LLM_MODEL", "gemma-4-31b-it")
+MODEL_NAME = os.getenv("LLM_MODEL", "gemini-2.0-flash")
 
 # Fallback model order
 MODELS_TO_TRY = [MODEL_NAME, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
@@ -24,6 +25,7 @@ Your role:
 - Give step-by-step safety instructions for earthquakes, floods, fires, cyclones, and landslides
 - Encourage preparedness and calm thinking during emergencies
 - Be encouraging, supportive, and age-appropriate for school students
+- When you have access to current web search results, use them to provide up-to-date information
 
 Always:
 - Keep responses concise and easy to understand
@@ -31,6 +33,7 @@ Always:
 - Reference Indian emergency numbers: 112 (National Emergency), 101 (Fire), 102 (Ambulance), 1078 (NDMA Helpline)
 - Mention relevant Indian organizations: NDMA, SDMA, NDRF when appropriate
 - Be culturally sensitive and use relatable Indian examples
+- Cite sources when using web search data
 
 Never provide medical diagnoses or replace professional emergency services.
 If someone is in immediate danger, always tell them to call 112 first.
@@ -40,12 +43,33 @@ If someone is in immediate danger, always tell them to call 112 first.
 def get_ai_response(user_message: str, chat_history: list = None) -> str:
     """
     Get a response from Gemini AI for the chatbot.
+    Now with web search capability for current information.
     chat_history: list of {"role": "user"/"model", "content": "text"}
     """
     if not API_KEY:
         return get_fallback_response(user_message)
 
     try:
+        # Check if we need web search
+        from realtime_data import get_ai_web_search_response
+        
+        search_keywords = [
+            "latest", "current", "recent", "today", "now", "2026", "2025",
+            "news", "update", "what's happening", "live", "real-time",
+            "alert", "warning", "happening now"
+        ]
+        
+        needs_search = any(keyword in user_message.lower() for keyword in search_keywords)
+        
+        if needs_search:
+            # Use async web search version
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            response = loop.run_until_complete(get_ai_web_search_response(user_message, chat_history))
+            loop.close()
+            return response
+        
+        # Standard AI response without web search
         client = genai.Client(api_key=API_KEY)
 
         # Build conversation history

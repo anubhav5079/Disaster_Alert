@@ -549,6 +549,15 @@
         <a href="/chatbot" class="nav-link {% if '/chatbot' in request.url.path %}active{% endif %}">
             <span class="nav-icon">✦</span> AI Chat
         </a>
+        <a href="/news" class="nav-link {% if '/news' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">📰</span> News
+        </a>
+        <a href="/safety-checkin" class="nav-link {% if '/safety-checkin' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">✅</span> Check-In
+        </a>
+        <a href="/hazard-report" class="nav-link {% if '/hazard-report' in request.url.path %}active{% endif %}">
+            <span class="nav-icon">⚠️</span> Report
+        </a>
         {% endif %}
         <a href="/alerts" class="nav-link {% if '/alerts' in request.url.path %}active{% endif %}">
             <span class="nav-icon">◉</span> Alerts

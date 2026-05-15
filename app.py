@@ -18,10 +18,15 @@ from sqlalchemy.orm import Session
 from itsdangerous import URLSafeTimedSerializer
 from dotenv import load_dotenv
 
-from models import init_db, get_db, User, QuizAttempt, DrillAttempt, ChatMessage
+from models import init_db, get_db, User, QuizAttempt, DrillAttempt, ChatMessage, SafetyCheckIn, EmergencyEvent, HazardReport, NewsDigest
 from quiz_data import QUIZ_QUESTIONS, get_badge, BADGE_ICONS, DISASTER_COLORS
 from drill_engine import DRILL_SCENARIOS, calculate_drill_result
 from ai_engine import get_ai_response
+from realtime_data import (
+    fetch_disaster_alerts_realtime,
+    fetch_regional_climate_news,
+    fetch_emergency_contacts_realtime
+)
 
 load_dotenv()
 
@@ -428,114 +433,415 @@ async def chatbot_message(request: Request, db: Session = Depends(get_db)):
     })
 
 
-# ─── Region Alerts ────────────────────────────────────────────────────────────
+# ─── Region Alerts (Now with Real-Time Data) ──────────────────────────────────
 
 @app.get("/alerts", response_class=HTMLResponse)
 async def alerts_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
+    
+    # Fetch real-time alerts for all states
+    states = [
+        "Uttarakhand", "Gujarat", "Bihar", "Assam", "Kerala",
+        "Odisha", "Andhra Pradesh", "Maharashtra", "Himachal Pradesh", "Tamil Nadu"
+    ]
+    
+    region_data = {}
+    for state in states:
+        try:
+            alerts = await fetch_disaster_alerts_realtime(state)
+            
+            # Build region data with real-time info
+            region_data[state] = {
+                "risks": _get_state_risks(state),
+                "color": _get_state_color(state),
+                "alert_level": _determine_alert_level(alerts),
+                "tip": alerts.get("ai_summary", _get_default_tip(state)),
+                "recent_news": alerts.get("recent_incidents", [])[:3],
+                "weather_warnings": alerts.get("weather_warnings", [])[:2]
+            }
+        except Exception as e:
+            print(f"Error fetching alerts for {state}: {e}")
+            # Fallback to static data
+            region_data[state] = _get_fallback_region_data(state)
+    
     return templates.TemplateResponse("alerts.html", {
         "request": request,
         "user": user,
-        "region_data": REGION_DISASTER_DATA
+        "region_data": region_data
     })
 
 
-# ─── Emergency Directory ──────────────────────────────────────────────────────
+def _get_state_risks(state: str) -> list:
+    """Get primary disaster risks for a state"""
+    risk_map = {
+        "Uttarakhand": ["Earthquake (Zone V)", "Landslides", "Flash Floods", "Cloudbursts"],
+        "Gujarat": ["Earthquake (Zone III-V)", "Cyclones", "Drought"],
+        "Bihar": ["Floods (Ganga/Kosi)", "Earthquakes", "Drought"],
+        "Assam": ["Floods (Brahmaputra)", "Earthquakes", "Landslides"],
+        "Kerala": ["Floods", "Landslides", "Cyclones"],
+        "Odisha": ["Cyclones (Bay of Bengal)", "Floods", "Drought"],
+        "Andhra Pradesh": ["Cyclones", "Floods", "Drought"],
+        "Maharashtra": ["Floods (Mumbai)", "Earthquakes", "Drought"],
+        "Himachal Pradesh": ["Earthquakes (Zone V)", "Landslides", "Flash Floods", "Avalanches"],
+        "Tamil Nadu": ["Cyclones", "Floods", "Drought"]
+    }
+    return risk_map.get(state, ["General Disaster Risk"])
+
+
+def _get_state_color(state: str) -> str:
+    """Get color code for state based on primary risk"""
+    color_map = {
+        "Uttarakhand": "#e67e22", "Gujarat": "#e67e22", "Bihar": "#2980b9",
+        "Assam": "#2980b9", "Kerala": "#27ae60", "Odisha": "#8e44ad",
+        "Andhra Pradesh": "#8e44ad", "Maharashtra": "#e74c3c",
+        "Himachal Pradesh": "#e67e22", "Tamil Nadu": "#8e44ad"
+    }
+    return color_map.get(state, "#333")
+
+
+def _determine_alert_level(alerts: dict) -> str:
+    """Determine alert level based on real-time data"""
+    if not alerts or "error" in alerts:
+        return "Medium"
+    
+    # Check for active warnings
+    warnings = alerts.get("weather_warnings", [])
+    incidents = alerts.get("recent_incidents", [])
+    
+    if len(warnings) >= 2 or len(incidents) >= 3:
+        return "Very High"
+    elif len(warnings) >= 1 or len(incidents) >= 2:
+        return "High"
+    elif len(incidents) >= 1:
+        return "Medium"
+    else:
+        return "Low"
+
+
+def _get_default_tip(state: str) -> str:
+    """Get default safety tip for a state"""
+    tips = {
+        "Uttarakhand": "Keep emergency kit ready. Know your evacuation route. Avoid river banks during monsoon.",
+        "Gujarat": "Bhuj earthquake (2001) killed 20,000+. Earthquake-resistant construction is mandatory.",
+        "Bihar": "Annual floods affect millions. Know your nearest flood shelter. Keep documents waterproof.",
+        "Assam": "Brahmaputra floods are annual. Move to higher ground early. Follow ASDMA alerts.",
+        "Kerala": "2018 floods were catastrophic. Monsoon preparedness is essential. Follow KSNDMC alerts.",
+        "Odisha": "Odisha has the best cyclone preparedness in India. Follow IMD cyclone warnings immediately.",
+        "Andhra Pradesh": "Coastal districts face cyclone risk. Know your nearest cyclone shelter.",
+        "Maharashtra": "Mumbai floods can be sudden. Avoid low-lying areas during heavy rain. Keep emergency kit.",
+        "Himachal Pradesh": "Mountain terrain increases landslide risk. Avoid travel during heavy rain.",
+        "Tamil Nadu": "Northeast monsoon brings cyclone risk. Chennai floods (2015) showed urban flood dangers."
+    }
+    return tips.get(state, "Stay prepared and follow local disaster management authority guidelines.")
+
+
+def _get_fallback_region_data(state: str) -> dict:
+    """Fallback to static data if real-time fetch fails"""
+    return {
+        "risks": _get_state_risks(state),
+        "color": _get_state_color(state),
+        "alert_level": "Medium",
+        "tip": _get_default_tip(state),
+        "recent_news": [],
+        "weather_warnings": []
+    }
+
+
+# ─── Emergency Directory (Now with Real-Time Data) ────────────────────────────
 
 @app.get("/emergency", response_class=HTMLResponse)
 async def emergency_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
+    
+    # Fetch real-time emergency contacts
+    state = user.state if user else None
+    contacts = await fetch_emergency_contacts_realtime(state)
+    
     return templates.TemplateResponse("emergency.html", {
         "request": request,
         "user": user,
-        "contacts": EMERGENCY_CONTACTS
+        "contacts": contacts
     })
 
 
-# ─── Static Data ──────────────────────────────────────────────────────────────
+# ─── Gemini Newspaper (Daily Climate News Digest) ─────────────────────────────
 
-REGION_DISASTER_DATA = {
-    "Uttarakhand": {
-        "risks": ["Earthquake (Zone V)", "Landslides", "Flash Floods", "Cloudbursts"],
-        "color": "#e67e22",
-        "tip": "Keep emergency kit ready. Know your evacuation route. Avoid river banks during monsoon.",
-        "alert_level": "High"
-    },
-    "Gujarat": {
-        "risks": ["Earthquake (Zone III-V)", "Cyclones", "Drought"],
-        "color": "#e67e22",
-        "tip": "Bhuj earthquake (2001) killed 20,000+. Earthquake-resistant construction is mandatory.",
-        "alert_level": "High"
-    },
-    "Bihar": {
-        "risks": ["Floods (Ganga/Kosi)", "Earthquakes", "Drought"],
-        "color": "#2980b9",
-        "tip": "Annual floods affect millions. Know your nearest flood shelter. Keep documents waterproof.",
-        "alert_level": "Very High"
-    },
-    "Assam": {
-        "risks": ["Floods (Brahmaputra)", "Earthquakes", "Landslides"],
-        "color": "#2980b9",
-        "tip": "Brahmaputra floods are annual. Move to higher ground early. Follow ASDMA alerts.",
-        "alert_level": "Very High"
-    },
-    "Kerala": {
-        "risks": ["Floods", "Landslides", "Cyclones"],
-        "color": "#27ae60",
-        "tip": "2018 floods were catastrophic. Monsoon preparedness is essential. Follow KSNDMC alerts.",
-        "alert_level": "High"
-    },
-    "Odisha": {
-        "risks": ["Cyclones (Bay of Bengal)", "Floods", "Drought"],
-        "color": "#8e44ad",
-        "tip": "Odisha has the best cyclone preparedness in India. Follow IMD cyclone warnings immediately.",
-        "alert_level": "High"
-    },
-    "Andhra Pradesh": {
-        "risks": ["Cyclones", "Floods", "Drought"],
-        "color": "#8e44ad",
-        "tip": "Coastal districts face cyclone risk. Know your nearest cyclone shelter.",
-        "alert_level": "High"
-    },
-    "Maharashtra": {
-        "risks": ["Floods (Mumbai)", "Earthquakes", "Drought"],
-        "color": "#e74c3c",
-        "tip": "Mumbai floods can be sudden. Avoid low-lying areas during heavy rain. Keep emergency kit.",
-        "alert_level": "Medium"
-    },
-    "Himachal Pradesh": {
-        "risks": ["Earthquakes (Zone V)", "Landslides", "Flash Floods", "Avalanches"],
-        "color": "#e67e22",
-        "tip": "Mountain terrain increases landslide risk. Avoid travel during heavy rain.",
-        "alert_level": "High"
-    },
-    "Tamil Nadu": {
-        "risks": ["Cyclones", "Floods", "Drought"],
-        "color": "#8e44ad",
-        "tip": "Northeast monsoon brings cyclone risk. Chennai floods (2015) showed urban flood dangers.",
-        "alert_level": "Medium"
-    }
-}
+@app.get("/news", response_class=HTMLResponse)
+async def news_digest_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    
+    # Fetch today's climate news
+    news_items = await fetch_regional_climate_news()
+    
+    return templates.TemplateResponse("news_digest.html", {
+        "request": request,
+        "user": user,
+        "news_items": news_items,
+        "digest_date": datetime.now().strftime("%B %d, %Y")
+    })
 
-EMERGENCY_CONTACTS = {
-    "national": [
-        {"name": "National Emergency Number", "number": "112", "icon": "🚨", "desc": "Police, Fire, Ambulance"},
-        {"name": "NDMA Helpline", "number": "1078", "icon": "🏛️", "desc": "National Disaster Management Authority"},
-        {"name": "Fire Emergency", "number": "101", "icon": "🔥", "desc": "Fire Brigade"},
-        {"name": "Ambulance", "number": "102", "icon": "🚑", "desc": "Medical Emergency"},
-        {"name": "Police", "number": "100", "icon": "👮", "desc": "Police Emergency"},
-        {"name": "Disaster Management", "number": "108", "icon": "⛑️", "desc": "Emergency Response"},
-        {"name": "Child Helpline", "number": "1098", "icon": "👶", "desc": "Childline India"},
-        {"name": "Women Helpline", "number": "1091", "icon": "👩", "desc": "Women in Distress"},
-    ],
-    "organizations": [
-        {"name": "NDMA", "full": "National Disaster Management Authority", "website": "ndma.gov.in", "icon": "🏛️"},
-        {"name": "NDRF", "full": "National Disaster Response Force", "website": "ndrf.gov.in", "icon": "⛑️"},
-        {"name": "IMD", "full": "India Meteorological Department", "website": "imd.gov.in", "icon": "🌦️"},
-        {"name": "ISRO", "full": "Space Applications for Disaster Management", "website": "isro.gov.in", "icon": "🛰️"},
-        {"name": "Red Cross", "full": "Indian Red Cross Society", "website": "indianredcross.org", "icon": "🔴"},
-    ]
-}
+
+# ─── Safety Check-In System (Phase 2 Feature) ─────────────────────────────────
+
+@app.get("/safety-checkin", response_class=HTMLResponse)
+async def safety_checkin_page(request: Request, db: Session = Depends(get_db)):
+    user = require_login(request, db)
+    
+    # Get active emergencies for user's school
+    active_emergencies = db.query(EmergencyEvent).filter(
+        EmergencyEvent.school == user.school,
+        EmergencyEvent.is_active == True
+    ).all()
+    
+    return templates.TemplateResponse("safety_checkin.html", {
+        "request": request,
+        "user": user,
+        "active_emergencies": active_emergencies
+    })
+
+
+@app.post("/safety-checkin/submit")
+async def submit_safety_checkin(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user = require_login(request, db)
+    body = await request.json()
+    
+    emergency_id = body.get("emergency_id")
+    status = body.get("status", "safe")
+    location = body.get("location", "")
+    message = body.get("message", "")
+    
+    # Create check-in
+    checkin = SafetyCheckIn(
+        user_id=user.id,
+        emergency_id=emergency_id,
+        status=status,
+        location=location,
+        message=message
+    )
+    db.add(checkin)
+    db.commit()
+    
+    return JSONResponse({
+        "success": True,
+        "message": "Check-in recorded successfully",
+        "checkin_id": checkin.id
+    })
+
+
+@app.get("/safety-checkin/roster/{emergency_id}")
+async def get_safety_roster(
+    request: Request,
+    emergency_id: int,
+    db: Session = Depends(get_db)
+):
+    user = require_login(request, db)
+    
+    # Get emergency event
+    emergency = db.query(EmergencyEvent).filter(EmergencyEvent.id == emergency_id).first()
+    if not emergency:
+        raise HTTPException(status_code=404, detail="Emergency not found")
+    
+    # Get all users from the school
+    school_users = db.query(User).filter(User.school == emergency.school).all()
+    
+    # Get check-ins for this emergency
+    checkins = db.query(SafetyCheckIn).filter(
+        SafetyCheckIn.emergency_id == emergency_id
+    ).all()
+    
+    checkin_map = {c.user_id: c for c in checkins}
+    
+    # Build roster
+    roster = []
+    for school_user in school_users:
+        checkin = checkin_map.get(school_user.id)
+        roster.append({
+            "user_id": school_user.id,
+            "name": school_user.full_name,
+            "role": school_user.role,
+            "status": checkin.status if checkin else "not_checked_in",
+            "checked_in_at": checkin.checked_in_at.isoformat() if checkin else None,
+            "location": checkin.location if checkin else None
+        })
+    
+    return JSONResponse({
+        "emergency": {
+            "id": emergency.id,
+            "type": emergency.event_type,
+            "severity": emergency.severity,
+            "started_at": emergency.started_at.isoformat()
+        },
+        "roster": roster,
+        "stats": {
+            "total": len(roster),
+            "checked_in": len([r for r in roster if r["status"] != "not_checked_in"]),
+            "safe": len([r for r in roster if r["status"] == "safe"]),
+            "need_help": len([r for r in roster if r["status"] == "need_help"])
+        }
+    })
+
+
+# ─── Hazard Reporting (Phase 2 Feature) ───────────────────────────────────────
+
+@app.get("/hazard-report", response_class=HTMLResponse)
+async def hazard_report_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    
+    # Get recent hazard reports for user's school
+    reports = []
+    if user:
+        reports = db.query(HazardReport).filter(
+            HazardReport.school == user.school
+        ).order_by(HazardReport.reported_at.desc()).limit(20).all()
+    
+    return templates.TemplateResponse("hazard_report.html", {
+        "request": request,
+        "user": user,
+        "reports": reports
+    })
+
+
+@app.post("/hazard-report/submit")
+async def submit_hazard_report(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user = require_login(request, db)
+    body = await request.json()
+    
+    hazard_type = body.get("hazard_type")
+    description = body.get("description")
+    location = body.get("location", "")
+    priority = body.get("priority", "medium")
+    
+    # Create hazard report
+    report = HazardReport(
+        user_id=user.id,
+        school=user.school,
+        hazard_type=hazard_type,
+        description=description,
+        location=location,
+        priority=priority
+    )
+    db.add(report)
+    db.commit()
+    
+    return JSONResponse({
+        "success": True,
+        "message": "Hazard report submitted successfully",
+        "report_id": report.id
+    })
+
+
+# ─── Admin: Emergency Management ──────────────────────────────────────────────
+
+@app.get("/admin/emergency", response_class=HTMLResponse)
+async def admin_emergency_page(request: Request, db: Session = Depends(get_db)):
+    user = require_login(request, db)
+    if user.role not in ["admin", "teacher"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    return templates.TemplateResponse("admin_emergency.html", {
+        "request": request,
+        "user": user
+    })
+
+
+@app.post("/admin/emergency/create")
+async def create_emergency(request: Request, db: Session = Depends(get_db)):
+    user = require_login(request, db)
+    if user.role not in ["admin", "teacher"]:
+        return JSONResponse({"success": False, "message": "Access denied"}, status_code=403)
+    
+    body = await request.json()
+    event_type = body.get("event_type")
+    severity = body.get("severity")
+    description = body.get("description")
+    
+    # Create emergency event
+    emergency = EmergencyEvent(
+        school=user.school,
+        event_type=event_type,
+        severity=severity,
+        description=description,
+        is_active=True,
+        created_by=user.id
+    )
+    db.add(emergency)
+    db.commit()
+    
+    return JSONResponse({
+        "success": True,
+        "message": "Emergency event created",
+        "emergency_id": emergency.id
+    })
+
+
+@app.post("/admin/emergency/{emergency_id}/end")
+async def end_emergency(
+    request: Request,
+    emergency_id: int,
+    db: Session = Depends(get_db)
+):
+    user = require_login(request, db)
+    if user.role not in ["admin", "teacher"]:
+        return JSONResponse({"success": False, "message": "Access denied"}, status_code=403)
+    
+    emergency = db.query(EmergencyEvent).filter(EmergencyEvent.id == emergency_id).first()
+    if not emergency:
+        return JSONResponse({"success": False, "message": "Emergency not found"}, status_code=404)
+    
+    if emergency.school != user.school:
+        return JSONResponse({"success": False, "message": "Access denied"}, status_code=403)
+    
+    emergency.is_active = False
+    emergency.ended_at = datetime.now()
+    db.commit()
+    
+    return JSONResponse({
+        "success": True,
+        "message": "Emergency ended"
+    })
+
+
+@app.get("/admin/emergency/list")
+async def list_emergencies(request: Request, db: Session = Depends(get_db)):
+    user = require_login(request, db)
+    if user.role not in ["admin", "teacher"]:
+        return JSONResponse({"error": "Access denied"}, status_code=403)
+    
+    # Get all emergencies for user's school
+    emergencies = db.query(EmergencyEvent).filter(
+        EmergencyEvent.school == user.school
+    ).order_by(EmergencyEvent.started_at.desc()).all()
+    
+    # Get check-in counts
+    result = []
+    for emergency in emergencies:
+        checkin_count = db.query(SafetyCheckIn).filter(
+            SafetyCheckIn.emergency_id == emergency.id
+        ).count()
+        
+        result.append({
+            "id": emergency.id,
+            "event_type": emergency.event_type,
+            "severity": emergency.severity,
+            "description": emergency.description,
+            "is_active": emergency.is_active,
+            "started_at": emergency.started_at.isoformat(),
+            "ended_at": emergency.ended_at.isoformat() if emergency.ended_at else None,
+            "checkin_count": checkin_count
+        })
+    
+    return JSONResponse({"emergencies": result})
+
+
+# ─── Static Data (Removed - Now Using Real-Time) ──────────────────────────────
+
+# REGION_DISASTER_DATA and EMERGENCY_CONTACTS removed - now fetched in real-time
 
 
 if __name__ == "__main__":

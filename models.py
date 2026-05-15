@@ -80,6 +80,70 @@ class ChatMessage(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class SafetyCheckIn(Base):
+    """Real-time 'I Am Safe' check-ins during emergencies"""
+    __tablename__ = "safety_checkins"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    emergency_id = Column(Integer, ForeignKey("emergency_events.id"))
+    status = Column(String(20), default="safe")  # safe, need_help, injured
+    location = Column(String(200), nullable=True)  # GPS coordinates or description
+    message = Column(Text, nullable=True)
+    checked_in_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User")
+    emergency = relationship("EmergencyEvent", back_populates="checkins")
+
+
+class EmergencyEvent(Base):
+    """Active emergency events for real-time tracking"""
+    __tablename__ = "emergency_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    school = Column(String(100))
+    event_type = Column(String(50))  # earthquake, fire, flood, drill
+    severity = Column(String(20))  # low, medium, high, critical
+    description = Column(Text)
+    is_active = Column(Boolean, default=True)
+    started_at = Column(DateTime, default=datetime.utcnow)
+    ended_at = Column(DateTime, nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id"))
+
+    checkins = relationship("SafetyCheckIn", back_populates="emergency")
+
+
+class HazardReport(Base):
+    """User-reported safety hazards with geo-tagged photos"""
+    __tablename__ = "hazard_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    school = Column(String(100))
+    hazard_type = Column(String(50))  # broken_light, blocked_exit, damaged_equipment, etc.
+    description = Column(Text)
+    location = Column(String(200))  # GPS or description
+    photo_path = Column(String(300), nullable=True)
+    status = Column(String(20), default="reported")  # reported, acknowledged, resolved
+    priority = Column(String(20), default="medium")  # low, medium, high, critical
+    reported_at = Column(DateTime, default=datetime.utcnow)
+    resolved_at = Column(DateTime, nullable=True)
+
+    user = relationship("User")
+
+
+class NewsDigest(Base):
+    """Cached news digests for Gemini Newspaper feature"""
+    __tablename__ = "news_digests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    digest_date = Column(DateTime, default=datetime.utcnow)
+    state = Column(String(50), nullable=True)  # null for national
+    content = Column(Text)  # JSON string of news items
+    ai_summary = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
     # Seed a demo admin and student

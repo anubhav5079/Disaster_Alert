@@ -122,6 +122,9 @@
         </p>
     </div>
     <div style="display:flex; gap:8px">
+        {% if user.role in ['admin', 'teacher'] %}
+        <a href="/admin/emergency" class="btn btn-outline btn-sm">🚨 Manage Emergencies</a>
+        {% endif %}
         <a href="/quiz" class="btn btn-outline btn-sm">🎯 Take Quiz</a>
         <a href="/drills" class="btn btn-saffron btn-sm">⚡ Start Drill</a>
     </div>
